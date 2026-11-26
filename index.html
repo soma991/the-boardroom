@@ -1036,6 +1036,9 @@ const lvT=id=>(XL()&&XL().lv[id])||LVTX[id];
 const gT=k=>(XL()&&XL().g[k])||G[k];
 const tipT=p=>(XL()&&XL().tips[p])||TIPS[p];
 const tipTier=()=>(XL()&&XL().tipTier)||TIP_TIER;
+/* side characters change from game to game (the main person keeps their look, since the text refers to them) */
+function scast(id){const base=SCAST[id];if(!base||!self.VARS||!VARS[id]||id==='e1'||id==='e2')return base;const r=rng((S.seed||0)+202),key=o=>o.skin+'|'+o.hair+'|'+o.outfit,used=new Set(base.filter(o=>o.main).map(key)),pool=NPC.filter(o=>!used.has(key(o)));
+  return base.map(o=>{if(o.main||!pool.length)return o;const k=Math.floor(r()*pool.length),n=pool.splice(k,1)[0];return {...n,role:o.role,acc:o.acc,cross:o.cross}})}
 function scen0(id,seed){if(self.VARS&&VARS[id]){const base=scenT(id);return VARS[id](rng((seed??S.seed??0)+101),lang,base)}return scenT(id)}
 function scenT(id){const b=SC[id],x=XL()&&XL().sc[id];if(!x)return b;return {...b,title:x.title,intro:x.intro,open:x.open,board:{...b.board,who:x.who,plate:x.plate},rounds:b.rounds.map((rd,j)=>({...rd,say:x.r[j][0],q:x.r[j][1],cards:rd.cards.map((cd,k)=>({...cd,t:x.r[j][2+k][0],d:x.r[j][2+k][1],why:x.r[j][2+k][2]}))}))}}
 if(self.I18N_X)for(const l in I18N_X)if(TX[l]&&I18N_X[l].tx)Object.assign(TX[l],I18N_X[l].tx);
@@ -1375,14 +1378,14 @@ function outcome(t){
 /* ================= scenarios ================= */
 function startScen(){
   S.sc=scen(S.lv.scen);S.deck=[];S.i=0;S.rec=curP()?curP().rec:[];S.order=S.orders[0];S.phase='sintro';S.tok++;S.fb=null;document.querySelectorAll('.played').forEach(e=>e.remove());
-  const cast=SCAST[S.lv.scen]||[{...NPC[1],main:1}];setScene(S.lv.set,cast);
+  const cast=scast(S.lv.scen)||[{...NPC[1],main:1}];setScene(S.lv.set,cast);
   const b=S.sc.board;setPlate(b.plate,b.col||'#3b6cff');$('ceoWho').textContent=b.who;
   renderMap();renderMoney();renderLog();scenView();mentorSay(L.adaHi);
 }
 function scenView(){if(S.phase==='sdone'){$('hand').innerHTML=`<div class=out><div class='big sm'>${esc(L.turnDone)}</div><p class=fine>${esc(L.turnHid)}</p><button class=go id=nextBtn>${esc(nextLabel())}</button></div>`;return}
   const sc=S.sc;
   if(S.phase==='sintro'){say(esc(sc.open));
-    $('file').innerHTML=`<div class="pnum">${esc(L[SUBJ.find(s=>s[0]===S.lv.sub)[1]])}</div><h3>${esc(sc.title)}</h3><p>${esc(sc.intro)}</p>${self.VARS&&VARS[S.lv.scen]?`<p class="fine varn">${ico('refresh',16)}${esc(L.varNote)}</p>`:''}`;
+    $('file').innerHTML=`<div class="pnum">${esc(L[SUBJ.find(s=>s[0]===S.lv.sub)[1]])}</div><h3>${esc(sc.title)}</h3><p>${esc(sc.intro)}</p>${self.VARS&&VARS[S.lv.scen]?`<p class="fine varn">${ico('refresh',16)}${esc(VARS[S.lv.scen].note==='twist'?L.varNote2:L.varNote)}</p>`:''}`;
     $('hand').innerHTML=`<button class="go" id="seat">${esc(L.seat)}</button>`;return}
   const rd=sc.rounds[S.i];say(esc(rd.say));
   $('file').innerHTML=`<div class="pnum">${esc(fill(L.round,{r:S.i+1,n:sc.rounds.length}))}</div><h3>${esc(rd.q)}</h3><div class="quote">${esc(sc.board.who)}: ${esc(rd.say)}</div>`;
@@ -1672,7 +1675,7 @@ function renderAv(){
    row(L.avSkin,sw('skin',SK))+row(L.avHair,op('hair',L.oHair))+row(L.avHC,sw('hc',HC))+row(L.avHead,op('head',L.oHead))+row(L.avFace,op('face',L.oFace))+
    row(L.avGl,op('gl',L.oGl))+row(L.avOut,op('out',L.oOut))+row(L.avOC,sw('oc',OC))+row(L.avCase,op('cs',L.oCase));
 }
-function refreshYou(){if(S.lv){if(S.sc){setScene(S.lv.set,SCAST[S.lv.scen]);const b=S.sc.board;setPlate(b.plate,b.col||'#3b6cff')}else if(S.deck.length){const c=S.deck[S.i];setScene(S.lv.set,castFor(c,S.i+S.lv.id.charCodeAt(1)));setPlate(c.real?`${L.ir} · ${c.short||c.n}`:`${L.ceo} · ${c.short||c.n.split(' ')[0]}`,c.col)}}else idleScene()}
+function refreshYou(){if(S.lv){if(S.sc){setScene(S.lv.set,scast(S.lv.scen));const b=S.sc.board;setPlate(b.plate,b.col||'#3b6cff')}else if(S.deck.length){const c=S.deck[S.i];setScene(S.lv.set,castFor(c,S.i+S.lv.id.charCodeAt(1)));setPlate(c.real?`${L.ir} · ${c.short||c.n}`:`${L.ceo} · ${c.short||c.n.split(' ')[0]}`,c.col)}}else idleScene()}
 $('avOpts').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.av[b.dataset.f]=+b.dataset.v;renderAv();
   const nb=$('avOpts').querySelector(`[data-f="${b.dataset.f}"][data-v="${b.dataset.v}"]`);nb&&nb.focus()});
 $('avOpts').addEventListener('input',e=>{if(e.target.id==='avName'){S.av.name=e.target.value.slice(0,14)}});
