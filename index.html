@@ -1036,7 +1036,8 @@ const lvT=id=>(XL()&&XL().lv[id])||LVTX[id];
 const gT=k=>(XL()&&XL().g[k])||G[k];
 const tipT=p=>(XL()&&XL().tips[p])||TIPS[p];
 const tipTier=()=>(XL()&&XL().tipTier)||TIP_TIER;
-function scen0(id){const b=SC[id],x=XL()&&XL().sc[id];if(!x)return b;return {...b,title:x.title,intro:x.intro,open:x.open,board:{...b.board,who:x.who,plate:x.plate},rounds:b.rounds.map((rd,j)=>({...rd,say:x.r[j][0],q:x.r[j][1],cards:rd.cards.map((cd,k)=>({...cd,t:x.r[j][2+k][0],d:x.r[j][2+k][1],why:x.r[j][2+k][2]}))}))}}
+function scen0(id,seed){if(self.VARS&&VARS[id]){const base=scenT(id);return VARS[id](rng((seed??S.seed??0)+101),lang,base)}return scenT(id)}
+function scenT(id){const b=SC[id],x=XL()&&XL().sc[id];if(!x)return b;return {...b,title:x.title,intro:x.intro,open:x.open,board:{...b.board,who:x.who,plate:x.plate},rounds:b.rounds.map((rd,j)=>({...rd,say:x.r[j][0],q:x.r[j][1],cards:rd.cards.map((cd,k)=>({...cd,t:x.r[j][2+k][0],d:x.r[j][2+k][1],why:x.r[j][2+k][2]}))}))}}
 if(self.I18N_X)for(const l in I18N_X)if(TX[l]&&I18N_X[l].tx)Object.assign(TX[l],I18N_X[l].tx);
 const lvName=lv=>lvT(lv.id)[0];
 const info=(key,label)=>`<button class="i" data-g="${key}" aria-label="${esc(fill(L.infoA,{x:label}))}">i</button>`;
@@ -1381,7 +1382,7 @@ function startScen(){
 function scenView(){if(S.phase==='sdone'){$('hand').innerHTML=`<div class=out><div class='big sm'>${esc(L.turnDone)}</div><p class=fine>${esc(L.turnHid)}</p><button class=go id=nextBtn>${esc(nextLabel())}</button></div>`;return}
   const sc=S.sc;
   if(S.phase==='sintro'){say(esc(sc.open));
-    $('file').innerHTML=`<div class="pnum">${esc(L[SUBJ.find(s=>s[0]===S.lv.sub)[1]])}</div><h3>${esc(sc.title)}</h3><p>${esc(sc.intro)}</p>`;
+    $('file').innerHTML=`<div class="pnum">${esc(L[SUBJ.find(s=>s[0]===S.lv.sub)[1]])}</div><h3>${esc(sc.title)}</h3><p>${esc(sc.intro)}</p>${self.VARS&&VARS[S.lv.scen]?`<p class="fine varn">${ico('refresh',16)}${esc(L.varNote)}</p>`:''}`;
     $('hand').innerHTML=`<button class="go" id="seat">${esc(L.seat)}</button>`;return}
   const rd=sc.rounds[S.i];say(esc(rd.say));
   $('file').innerHTML=`<div class="pnum">${esc(fill(L.round,{r:S.i+1,n:sc.rounds.length}))}</div><h3>${esc(rd.q)}</h3><div class="quote">${esc(sc.board.who)}: ${esc(rd.say)}</div>`;
@@ -1518,14 +1519,14 @@ const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0)));
 const ck=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%1296;return h.toString(36).padStart(2,'0')};
 function encData(rec){return S.sc?S.sc.rounds.map((_,j)=>rec[j]?rec[j].k:0).join(''):S.deck.map((c,j)=>{const R=rec[j]||{v:[],t:'Avoid'};return R.v.map(x=>x.you).join('')+(R.t==='Walk out'?'w':Math.max(0,TK.indexOf(R.t)))}).join('.')}
-function decodeRec(lv,data){try{if(lv.scen){const sc=SC[lv.scen];if(data.length!==sc.rounds.length||/[^012]/.test(data))return null;return [...data].map((d,j)=>({k:+d,s:sc.rounds[j].cards[+d].s}))}
+function decodeRec(lv,data,seed){try{if(lv.scen){const sc=scen0(lv.scen,seed);if(data.length!==sc.rounds.length||/[^012]/.test(data))return null;return [...data].map((d,j)=>({k:+d,s:sc.rounds[j].cards[+d].s}))}
   const parts=String(data).split('.');if(parts.length!==lv.deck.length)return null;
   return parts.map((p,j)=>{const c=ALL[lv.deck[j]],m=p.match(/^([PYF]{0,7})([0-5w])$/);if(!m)throw 0;const R={v:[...m[1]].map((you,q)=>({p:q,you,ans:c.k[q]}))};return finishRec(c,R,m[2]==='w'?'Walk out':TK[+m[2]])})}catch(e){return null}}
 function makeCode(name,rec,bank){const nm=String(name||'').replace(/~/g,'').trim().slice(0,14)||L.defName;const b=b64e(['1',S.lv.id,S.seed.toString(36),nm,encData(rec),Math.round(bank/1000).toString(36)].join('~'));return 'BR-'+b+ck(b)}
 function parseCode(str){const raw=String(str||'').split(' ').join('').trim(),hit=raw.match(/BR-([A-Za-z0-9_-]{8,})/i),s=hit?hit[1]:raw;if(s.length<8)return null;const b=s.slice(0,-2);if(ck(b)!==s.slice(-2).toLowerCase())return null;
   let parts;try{parts=b64d(b).split('~')}catch(e){return null}
   const [v,lid,seed36,name,data,bank36]=parts;if(v!=='1'||parts.length!==6)return null;const lv=LEVELS.find(l=>l.id===lid),seed=parseInt(seed36,36);if(!lv||!(seed>=0))return null;
-  const rec=decodeRec(lv,data);if(!rec)return null;return {lv,seed,name:String(name||'?').slice(0,14),rec,bank:(parseInt(bank36,36)||0)*1000}}
+  const rec=decodeRec(lv,data,seed);if(!rec)return null;return {lv,seed,name:String(name||'?').slice(0,14),rec,bank:(parseInt(bank36,36)||0)*1000}}
 function saveRun(){S.runs=S.runs||{};const k=S.lv.id+':'+S.seed;delete S.runs[k];S.runs[k]={d:encData(S.rec),b:S.bank};const ks=Object.keys(S.runs);while(ks.length>20)delete S.runs[ks.shift()]}
 function showCode(){const code=makeCode(S.av.name||L.defName,S.rec,S.bank);
   $('chBox').innerHTML=`<p class='fine'>${esc(L.chTx)}</p><div class='codebox'><input id='chCode' readonly value='${esc(code)}' aria-label='${esc(L.challenge)}'><button class='go' id='chCopy'>${esc(L.copy)}</button></div><p class='fine' id='chMsg' aria-live='polite'></p>`;$('chCode').select()}
@@ -1538,8 +1539,8 @@ function checkCode(){const r=parseCode($('codeIn').value);S.pending=r;
   $('codeMsg').innerHTML=`<p class='focus'>${esc(fill(L.codeOk,{name:r.name,lv:lvName(r.lv),s:pct0(scoreFor(r.lv,r.rec))}))}</p><div class='row'>${has?`<button class='go' id='codeCmp'>${esc(L.cmpOnly)}</button>`:''}<button class='${has?'ghost':'go'}' id='codeGo'>${esc(L.accept)}</button></div>`;
   ($('codeCmp')||$('codeGo')).focus()}
 function showCompare(r){const lv=r.lv,run=S.runs&&S.runs[lv.id+':'+r.seed];if(!run)return;
-  Object.assign(S,{lv,i:0,sc:lv.scen?scen(lv.scen):null,deck:lv.scen?[]:lv.deck.map(x=>ALL[x]),seed:r.seed,cmpR:r,endKind:'cmp',phase:'done',mp:null,vs:null});
-  const mine=decodeRec(lv,run.d);if(!mine)return;
+  Object.assign(S,{lv,i:0,sc:lv.scen?scen(lv.scen,r.seed):null,deck:lv.scen?[]:lv.deck.map(x=>ALL[x]),seed:r.seed,cmpR:r,endKind:'cmp',phase:'done',mp:null,vs:null});
+  const mine=decodeRec(lv,run.d,r.seed);if(!mine)return;
   $('endBox').innerHTML=`<div class='pnum'>${esc(L[SUBJ.find(s=>s[0]===lv.sub)[1]])}</div><h2>${esc(lvName(lv))}</h2>${h2h(mine,run.b,r)}<div class='row'><button class='go' id='toHome'>${esc(L.back2)}</button></div>`;
   $('codeDlg').hidden=true;$('home').hidden=true;$('end').hidden=false}
 
@@ -1552,7 +1553,7 @@ const prof=()=>{if(!S.prof)S.prof={role:'',region:'',cur:'',lvl:'1',goals:[]};if
 const CUR=()=>(S.prof&&S.prof.cur)||'USD';
 const proLock=l=>prof().lvl==='0'&&!!l.deck&&l.deck.some(id=>ALL[id].real);
 function curTxt(s){const c=CUR();if(c==='USD'||!s)return s;const sym={CHF:'CHF',EUR:'€',GBP:'£'}[c]||c,pre=sym.length>1?sym+' ':sym;return String(s).replace(/US[$] ?/g,pre).replace(/[$](?=[0-9])/g,pre).replace(/[$]/g,sym)}
-function scen(id){const s=scen0(id),c=curTxt;return {...s,intro:c(s.intro),open:c(s.open),rounds:s.rounds.map(rd=>({...rd,say:c(rd.say),q:c(rd.q),cards:rd.cards.map(cd=>({...cd,t:c(cd.t),d:c(cd.d),why:c(cd.why)}))}))}}
+function scen(id,seed){const s=scen0(id,seed),c=curTxt;return {...s,intro:c(s.intro),open:c(s.open),rounds:s.rounds.map(rd=>({...rd,say:c(rd.say),q:c(rd.q),cards:rd.cards.map(cd=>({...cd,t:c(cd.t),d:c(cd.d),why:c(cd.why)}))}))}}
 function recSubjects(){const p=prof(),r=new Set(),byGoal=[['pf'],['inv','eco'],['neg','pf'],['ent','str'],['neg','pf']],byRole=[['pf'],['neg','inv'],['neg','pf'],['neg','ent'],['ent','str']];
   p.goals.forEach(g=>(byGoal.at(+g)||[]).forEach(x=>r.add(x)));if(p.role!==''&&p.role!=null)(byRole.at(+p.role)||[]).forEach(x=>r.add(x));return r}
 function renderSeats(){const ps=mpSetup(),n=ps.length;
@@ -1623,7 +1624,7 @@ function renderTrophy(){const xp=S.xp||0,n=lvlOf(xp),has=new Set(S.badges||[]);
 function openTrophy(){renderTrophy();$('trophyDlg').hidden=false}
 
 /* ================= v10: colour modes (dark = Trading floor, light = Daylight office) ================= */
-Object.assign(ICO,{down:'M12 5v14 M6 13l6 6 6-6',sliders:'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4',sun:'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'});
+Object.assign(ICO,{refresh:'M20 11a8 8 0 0 0-14.9-3.5 M4 4v4h4 M4 13a8 8 0 0 0 14.9 3.5 M20 20v-4h-4',down:'M12 5v14 M6 13l6 6 6-6',sliders:'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4',sun:'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'});
 const curMode=()=>S.ui||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
 function applyUi(){const m=curMode(),to=m==='dark'?'light':'dark',lab=to==='light'?L.modeLight:L.modeDark;
   document.documentElement.dataset.mode=m;const tc=document.getElementById('themeColor');if(tc)tc.content=m==='dark'?'#140b2a':'#f7f2e8';
