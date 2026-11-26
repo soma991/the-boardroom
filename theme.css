@@ -1,0 +1,53 @@
+/* The Boardroom v10: colour modes. Dark = Trading floor, Light = Daylight office. The scenes keep their room colours. */
+:root[data-mode=dark]{color-scheme:dark;--bg:#140b2a;--panel:#1e1340;--panel2:#2a1b56;--ink:#ffffff;--sub:#bcb1e2;--line:#3d2a74;--soft:#e4def7;
+ --acc:#a3e635;--onacc:#15250a;--hot:#ff4fd8;--yel:#fbbf24;--gold:#fbbf24;--card:linear-gradient(160deg,#2f1f61,#21164a);--ring:#ffffff;--iBg:#3a2a6e;--okc:#4ade80;--badc:#ff6b6b;--dim:rgba(9,4,22,.82);--xp:linear-gradient(90deg,#22d3ee,#a3e635)}
+:root[data-mode=light]{color-scheme:light;--bg:#f7f2e8;--panel:#ffffff;--panel2:#f1eadc;--ink:#1f2430;--sub:#5b6270;--line:#e2d8c4;--soft:#343a46;
+ --acc:#1f2430;--onacc:#ffffff;--hot:#e8902a;--yel:#e8902a;--gold:#a35a00;--card:#ffffff;--ring:#1f2430;--iBg:#e6dece;--okc:#1d8a4b;--badc:#cf3a2e;--dim:rgba(48,36,18,.42);--xp:#e8902a}
+
+/* shared chrome, now driven by the mode */
+button:focus-visible,select:focus-visible,input:focus-visible{outline-color:var(--ring)}
+.fb,.dialog li,.learn li{color:var(--soft)}
+.fine a{color:var(--ink)}
+.i{background:var(--iBg)}
+.ok{color:var(--okc)}.bad{color:var(--badc)}.mid,.sugg{color:var(--gold)}
+.overlay{background:var(--dim)}
+.go{background:var(--acc);color:var(--onacc)}
+.opt[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.sw[aria-pressed=true]{border-color:var(--ring)}
+.node.cur{background:var(--ink);color:var(--bg)}
+.tile:hover:not(:disabled){border-color:var(--acc)}
+.stars span{color:color-mix(in srgb,var(--sub) 40%,transparent)}
+.avprev{background:var(--panel2)}
+.gc{background:var(--card)}
+.seat .ring{border-color:var(--ring);background:var(--panel)}
+.seat.add .ring{border-color:var(--sub)}
+.pcard:hover{border-color:var(--acc)}
+.pc-rank,.pc-meta svg,.xpgain,.bchip{color:var(--gold)}
+.xpbar i{background:var(--xp)}
+.wcard{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,var(--panel2))}
+.wcard .sico{background:color-mix(in srgb,var(--hot) 22%,transparent);color:var(--hot)}
+.wtag{color:var(--hot)}
+.modeb svg{flex:none}
+
+/* Dark: full-colour subject tiles */
+:root[data-mode=dark] .stile{background:var(--sc);color:#fff}
+:root[data-mode=dark] .stile:hover:not(:disabled){border-color:#fff}
+:root[data-mode=dark] .stile .fine,:root[data-mode=dark] .stile .snum{color:rgba(255,255,255,.86)}
+:root[data-mode=dark] .stile .sugg{color:#fff;background:rgba(0,0,0,.28);border-radius:6px;padding:0 5px}
+:root[data-mode=dark] .stile .sico{background:rgba(255,255,255,.2);color:#fff}
+:root[data-mode=dark] .stile .bars i{background:rgba(255,255,255,.28)}
+:root[data-mode=dark] .stile .bars i.on{background:#fff}
+:root[data-mode=dark] .subhead .sico{background:var(--sc);color:#fff}
+
+/* Light: tinted subject tiles, solid icons */
+:root[data-mode=light] .stile{background:color-mix(in srgb,var(--sc) 11%,#fff);color:color-mix(in srgb,var(--sc) 55%,#000)}
+:root[data-mode=light] .stile .fine,:root[data-mode=light] .stile .snum{color:color-mix(in srgb,var(--sc) 40%,#2a2a2a)}
+:root[data-mode=light] .stile .sico,:root[data-mode=light] .subhead .sico{background:var(--sc);color:#fff}
+:root[data-mode=light] .stile .bars i{background:color-mix(in srgb,var(--sc) 22%,#fff)}
+:root[data-mode=light] .gc{box-shadow:0 8px 18px rgba(70,50,20,.16)}
+:root[data-mode=light] .gc:hover,:root[data-mode=light] .gc:focus-visible{box-shadow:0 16px 28px rgba(70,50,20,.22)}
+:root[data-mode=light] .scene{box-shadow:0 16px 40px rgba(70,50,20,.2)}
+:root[data-mode=light] .ladder span.on,:root[data-mode=light] .bdg.on .bic{color:#fff}
+
+/* small phones: use the full width */
+@media(max-width:480px){.overlay{padding:8px}.dialog{padding:18px 16px;border-radius:16px}.homehead .row .ghost{padding:0 12px}}
