@@ -71,8 +71,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline-color:var(
  .node{width:22px;height:22px;font-size:11px}
  /* the room: edge to edge, a little zoomed so the people are larger */
  .stage{margin:0 calc(-1*max(3vw,12px));overflow:hidden;gap:6px}
- .scene{width:112%;margin:0 0 0 -7%;border-radius:0;box-shadow:none}
- .mentorBtn{left:calc(6.25% + 6px);top:5%;bottom:auto}
+ .scene{width:118%;margin:0 0 0 -10.6%;border-radius:0;box-shadow:none}
+ .mentorBtn{left:calc(9% + 6px);top:5%;bottom:auto}
  .bub.show,.mentor.show{margin:0 max(3vw,12px)}
  .bub{font-size:13.5px;padding:8px 12px;border-radius:12px;line-height:1.38}
  .bub .who{font-size:11px}
@@ -101,4 +101,43 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline-color:var(
  .fb{font-size:13.5px;padding:8px 10px}
  .stage:has(.bub.show)~.deck .quote{display:none}
  .log li{font-size:13px;padding:3px 0}
+}
+
+/* ===== v12: menu (header settings, level in the seats box, big Play), investing round ===== */
+.hmore{margin-top:8px}
+.seats{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 16px}
+.seathead{flex-basis:100%;margin-bottom:0}
+.seatrow{flex:0 1 auto}
+.pmini{flex:1 1 170px;display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:14px;background:var(--panel);text-align:left;border:2px solid transparent;align-self:center}
+.pmini:hover{border-color:var(--acc)}
+.pm-top{display:flex;align-items:center;gap:6px;color:var(--gold)}
+.pm-top b{color:var(--ink);font:800 15px Manrope,sans-serif}
+.pm-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12px;color:var(--sub)}
+.pm-meta span{display:inline-flex;align-items:center;gap:3px}
+.pm-meta svg{color:var(--gold)}
+.playcta{display:flex;align-items:center;gap:16px;width:100%;margin-top:14px;padding:16px 20px;min-height:88px;border-radius:20px;background:var(--acc);color:var(--onacc);text-align:left;box-shadow:0 10px 24px color-mix(in srgb,var(--acc) 30%,transparent);transition:transform .15s}
+.playcta:hover{transform:translateY(-2px)}
+.pbig{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--onacc) 14%,transparent);animation:pbig 2.4s ease-in-out infinite}
+.pbig svg{margin-left:3px}
+@keyframes pbig{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--onacc) 25%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+.ptxt{display:flex;flex-direction:column;gap:2px}
+.ptxt b{font:800 28px/1.05 Manrope,sans-serif}
+.ptxt span{font-size:14px;opacity:.85}
+.prh{display:block;font-size:12px;color:#5b6470;margin-bottom:2px}
+.prh b{color:#16191e}
+@media(prefers-reduced-motion:reduce){.pbig{animation:none}}
+@media(max-width:760px){
+ .seat{width:84px}
+ .seat .ring{width:58px;height:58px}
+ .seat .ring .mini{width:52px;height:66px}
+ #file.rnd{display:none}
+ .gc.vc{min-height:172px}
+ .gc.vc .art{min-height:46px}
+ .gc.vc .nm{font-size:16px}
+ .gc.vc .tx{font-size:12.5px;line-height:1.25;color:var(--ink);opacity:.85}
+ .bub .prh{font-size:11.5px}
+}
+@media(max-width:760px){
+ .gc.vc .art{flex:none;height:58px;min-height:0}
+ .gc.vc .tx{flex:1;font-size:13.5px;margin-top:2px}
 }
