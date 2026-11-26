@@ -51,3 +51,54 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline-color:var(
 
 /* small phones: use the full width */
 @media(max-width:480px){.overlay{padding:8px}.dialog{padding:18px 16px;border-radius:16px}.homehead .row .ghost{padding:0 12px}}
+
+/* ===== v11: phone game layout: slim top bar, bigger room, cards in hand ===== */
+.more{display:contents}
+#moreBtn{display:none;padding:0 12px}
+@media(max-width:760px){
+ .top{gap:6px;padding:8px 0 6px}
+ .top h1{font-size:17px;flex:1 1 calc(100% - 140px);order:0}
+ .stats{display:contents}
+ #moreBtn{display:inline-flex;order:1;min-height:38px}
+ #levelsBtn{order:2;min-height:38px;padding:0 12px;font-size:13px}
+ .stat{order:3;flex:1 1 26%;padding:3px 8px;font-size:11px;line-height:1.25;border-radius:9px}
+ .stat b{font-size:14px}
+ .more{order:4;flex-basis:100%;display:none;flex-wrap:wrap;gap:6px}
+ .more.open{display:flex}
+ .more select,.more .ghost{min-height:38px;font-size:14px}
+ .more select{flex:1 1 40%;max-width:none}
+ .map{order:5;margin-top:2px}
+ .node{width:22px;height:22px;font-size:11px}
+ /* the room: edge to edge, a little zoomed so the people are larger */
+ .stage{margin:0 calc(-1*max(3vw,12px));overflow:hidden;gap:6px}
+ .scene{width:112%;margin:0 0 0 -7%;border-radius:0;box-shadow:none}
+ .mentorBtn{left:calc(6.25% + 6px);top:5%;bottom:auto}
+ .bub.show,.mentor.show{margin:0 max(3vw,12px)}
+ .bub{font-size:13.5px;padding:8px 12px;border-radius:12px;line-height:1.38}
+ .bub .who{font-size:11px}
+ /* cards first, right under the people, fanned like a hand */
+ .deck{display:flex;flex-direction:column;gap:10px;padding:4px 0 32px}
+ #hand{order:1}#file{order:2}#log{order:3}
+ .deck>section{width:100%;max-width:none}
+ .hand{flex-wrap:wrap;gap:0;padding:16px 2px 6px;min-height:0;justify-content:center}
+ .gc,.gc.sc{width:calc((100vw - 2*max(3vw,12px) - 26px)/3);max-width:160px;aspect-ratio:auto;min-height:158px;padding:8px 7px;margin:0 2px;border-width:2.5px}
+ .gc.sc{padding-top:22px}
+ .gc:nth-child(3n+1){transform:rotate(-5deg) translateY(10px)}
+ .gc:nth-child(3n+2){transform:translateY(-2px)}
+ .gc:nth-child(3n){transform:rotate(5deg) translateY(10px)}
+ .hand:has(.gc:nth-child(4)) .gc{transform:none;margin:4px 2px}
+ .gc:hover,.gc:focus-visible{transform:translateY(-12px) rotate(0)}
+ .gc .art{min-height:34px;margin-bottom:4px}
+ .gc .nm{font-size:13.5px}
+ .gc .tx{font-size:11.5px;line-height:1.22}
+ .gc .cost{width:30px;height:30px;top:-10px;left:-8px;font-size:12px}
+ .hint{font-size:12px;margin-top:10px}
+ /* the meeting file: smaller, no repeat of what the speaker already says */
+ .panel{padding:12px 14px;border-radius:14px}
+ .panel .pnum{font-size:12px}
+ .panel h3{font-size:17px;margin:2px 0 4px}
+ .panel p{font-size:13.5px;margin:4px 0}
+ .fb{font-size:13.5px;padding:8px 10px}
+ .stage:has(.bub.show)~.deck .quote{display:none}
+ .log li{font-size:13px;padding:3px 0}
+}

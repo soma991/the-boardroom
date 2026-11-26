@@ -197,10 +197,13 @@ svg stop{transition:stop-color .6s}
       <div class="stat"><span data-t="brief">Briefcase</span><b id="sBank">$1M</b></div>
       <div class="stat"><span data-t="table">On the table</span><b id="sPot">$0</b></div>
       <div class="stat"><span data-t="net">Net worth</span><b id="sNet">$1M</b></div>
+      <button class="ghost ib" id="moreBtn" aria-expanded="false"></button>
+      <div class="more" id="moreBox">
       <select id="langSel" aria-label="Language"></select>
       <select id="themeSel" aria-label="Theme"></select>
       <button class="ghost ib modeb" id="modeBtn"></button>
       <button class="ghost" id="avBtn" data-t="avatar">Avatar</button>
+      </div>
       <button class="ghost" id="levelsBtn" data-t="back2">Levels</button>
     </div>
   </div>
@@ -1616,12 +1619,13 @@ function renderTrophy(){const xp=S.xp||0,n=lvlOf(xp),has=new Set(S.badges||[]);
 function openTrophy(){renderTrophy();$('trophyDlg').hidden=false}
 
 /* ================= v10: colour modes (dark = Trading floor, light = Daylight office) ================= */
-Object.assign(ICO,{sun:'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'});
+Object.assign(ICO,{sliders:'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4',sun:'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'});
 const curMode=()=>S.ui||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
 function applyUi(){const m=curMode(),to=m==='dark'?'light':'dark',lab=to==='light'?L.modeLight:L.modeDark;
   document.documentElement.dataset.mode=m;const tc=document.getElementById('themeColor');if(tc)tc.content=m==='dark'?'#140b2a':'#f7f2e8';
-  for(const id of ['modeBtn','modeBtn2']){const b=document.getElementById(id);if(b){b.innerHTML=ico(to==='light'?'sun':'moon',20)+`<span>${esc(lab)}</span>`;b.setAttribute('aria-label',lab)}}}
-document.addEventListener('click',e=>{if(e.target.closest('#modeBtn,#modeBtn2')){S.ui=curMode()==='dark'?'light':'dark';store();applyUi()}});
+  for(const id of ['modeBtn','modeBtn2']){const b=document.getElementById(id);if(b){b.innerHTML=ico(to==='light'?'sun':'moon',20)+`<span>${esc(lab)}</span>`;b.setAttribute('aria-label',lab)}}
+  const mb=document.getElementById('moreBtn');if(mb){mb.innerHTML=ico('sliders',20);mb.setAttribute('aria-label',L.settings);mb.title=L.settings}}
+document.addEventListener('click',e=>{if(e.target.closest('#moreBtn')){const o=document.getElementById('moreBox').classList.toggle('open');document.getElementById('moreBtn').setAttribute('aria-expanded',o);return}if(e.target.closest('#modeBtn,#modeBtn2')){S.ui=curMode()==='dark'?'light':'dark';store();applyUi()}});
 
 /* ================= info pop-up ================= */
 function showPop(btn){
