@@ -477,6 +477,56 @@ for(const id in TW){const tw=TW[id];
   self.VARS[id].note='twist'}
 add(UI.en,{varNote2:'Watch out: the meeting can change each time you play.'});add(UI.pt,{varNote2:'Atenção: a reunião pode mudar a cada partida.'});add(UI.es,{varNote2:'Atención: la reunión puede cambiar cada vez que juegue.'});add(UI.fr,{varNote2:'Attention : la réunion peut changer à chaque partie.'});add(UI.de,{varNote2:'Achtung: Das Meeting kann sich bei jedem Spiel ändern.'});
 
+/* v16: investing variety. Each made-up company has one alternative version; in about half the games one fact changes, and with it
+   that principle's verdict (and, where it matters, the ten-year outcome). v = evidence line index, p = principle index. */
+self.CVAR={
+lum:{v:7,p:5,k:'F',mult:1.8,
+ en:['Founder CEO sold 80% of her shares last year; two auditor changes in three years','Heavy insider selling plus auditor changes: several red flags.','A restatement two years later halved the shares before the business recovered. Ten years on, about 1.8x.'],
+ pt:['A CEO fundadora vendeu 80% das ações no ano passado; duas trocas de auditor em três anos','Venda pesada pela fundadora mais trocas de auditor: vários sinais de alerta.','Uma republicação de balanço dois anos depois derrubou as ações pela metade antes da recuperação. Dez anos depois, cerca de 1,8x.'],
+ es:['La consejera delegada fundadora vendió el 80 % de sus acciones el año pasado; dos cambios de auditor en tres años','Fuertes ventas de la fundadora y cambios de auditor: varias señales de alerta.','Una reformulación de cuentas dos años después hundió las acciones a la mitad antes de la recuperación. Diez años después, unas 1,8x.'],
+ fr:['La PDG fondatrice a vendu 80 % de ses actions l’an dernier ; deux changements d’auditeur en trois ans','Ventes massives de la fondatrice et changements d’auditeur : plusieurs signaux d’alerte.','Un retraitement des comptes deux ans plus tard a divisé l’action par deux avant la reprise. Dix ans plus tard, environ 1,8x.'],
+ de:['Die Gründerin und CEO hat letztes Jahr 80 % ihrer Aktien verkauft; zwei Prüferwechsel in drei Jahren','Massive Verkäufe der Gründerin plus Prüferwechsel: mehrere Warnsignale.','Eine Bilanzkorrektur zwei Jahre später halbierte den Kurs, bevor sich das Geschäft erholte. Nach zehn Jahren etwa das 1,8-Fache.']},
+ost:{v:4,p:3,k:'F',mult:1.1,
+ en:['5.2x after a debt-funded acquisition','5.2x is above 4x after the acquisition. This alone fails the gate.','The acquisition disappointed and debt payments squeezed research. Ten years on, about 1.1x, far behind the market.'],
+ pt:['5,2x depois de uma aquisição financiada com dívida','5,2x passa de 4x depois da aquisição. Só isso já reprova o filtro.','A aquisição decepcionou e o serviço da dívida apertou a pesquisa. Dez anos depois, cerca de 1,1x, muito atrás do mercado.'],
+ es:['5,2x tras una adquisición financiada con deuda','5,2x supera 4x tras la adquisición. Esto por sí solo suspende el filtro.','La adquisición decepcionó y los pagos de deuda recortaron la investigación. Diez años después, unas 1,1x, muy por detrás del mercado.'],
+ fr:['5,2x après une acquisition financée par la dette','5,2x dépasse 4x après l’acquisition. Cela suffit à faire échouer le filtre.','L’acquisition a déçu et la charge de la dette a freiné la recherche. Dix ans plus tard, environ 1,1x, loin derrière le marché.'],
+ de:['5,2x nach einer schuldenfinanzierten Übernahme','5,2x liegt nach der Übernahme über 4x. Das allein lässt den Filter scheitern.','Die Übernahme enttäuschte, und der Schuldendienst bremste die Forschung. Nach zehn Jahren etwa das 1,1-Fache, weit hinter dem Markt.']},
+kes:{v:8,p:6,k:'F',mult:1.2,
+ en:['Regulators have confirmed a cap at half today’s fees, starting next year','A confirmed cap halving fees could break the profit model.','The cap halved fee income and growth slowed for years. Ten years on, about 1.2x.'],
+ pt:['Os reguladores confirmaram um teto de metade das taxas atuais, a partir do ano que vem','Um teto confirmado que corta as taxas pela metade pode quebrar o modelo de lucro.','O teto cortou a receita de taxas pela metade e o crescimento desacelerou por anos. Dez anos depois, cerca de 1,2x.'],
+ es:['Los reguladores han confirmado un tope de la mitad de las comisiones actuales a partir del año que viene','Un tope confirmado que reduce las comisiones a la mitad podría hundir el modelo de beneficio.','El tope redujo a la mitad los ingresos por comisiones y el crecimiento se frenó durante años. Diez años después, unas 1,2x.'],
+ fr:['Les régulateurs ont confirmé un plafond à la moitié des commissions actuelles dès l’an prochain','Un plafond confirmé qui divise les commissions par deux pourrait briser le modèle de profit.','Le plafond a divisé les revenus de commissions par deux et la croissance a ralenti pendant des années. Dix ans plus tard, environ 1,2x.'],
+ de:['Die Aufsicht hat ab nächstem Jahr eine Obergrenze bei der Hälfte der heutigen Gebühren bestätigt','Eine bestätigte Obergrenze, die die Gebühren halbiert, könnte das Gewinnmodell zerstören.','Die Obergrenze halbierte die Gebühreneinnahmen, und das Wachstum lahmte jahrelang. Nach zehn Jahren etwa das 1,2-Fache.']},
+sol:{v:7,p:5,k:'Y',
+ en:['Founding family; the heir was just named CEO with no industry experience','An inexperienced heir as CEO is one red flag.'],
+ pt:['Família fundadora; o herdeiro acaba de ser nomeado CEO sem experiência no setor','Um herdeiro sem experiência como CEO é um sinal de alerta.'],
+ es:['Familia fundadora; el heredero acaba de ser nombrado consejero delegado sin experiencia en el sector','Un heredero sin experiencia al frente es una señal de alerta.'],
+ fr:['Famille fondatrice ; l’héritier vient d’être nommé PDG sans expérience du secteur','Un héritier inexpérimenté à la tête de l’entreprise est un signal d’alerte.'],
+ de:['Gründerfamilie; der Erbe wurde gerade ohne Branchenerfahrung zum CEO ernannt','Ein unerfahrener Erbe als CEO ist ein Warnsignal.']},
+hal:{v:4,p:3,k:'P',
+ en:['0.8x','0.8x is under 2x.'],pt:['0,8x','0,8x está abaixo de 2x.'],es:['0,8x','0,8x está por debajo de 2x.'],fr:['0,8x','0,8x est sous 2x.'],de:['0,8x','0,8x liegt unter 2x.']},
+arc:{v:2,p:1,k:'P',
+ en:['17%','17% clears 15%.'],pt:['17%','17% supera 15%.'],es:['17 %','17 % supera el 15 %.'],fr:['17 %','17 % dépasse 15 %.'],de:['17 %','17 % übertrifft 15 %.']},
+nim:{v:6,p:4,k:'P',
+ en:['12% of revenue','Fast growth with low concentration passes, but the gate already failed on principles 1 and 4.'],
+ pt:['12% da receita','Crescimento rápido com pouca concentração é aprovado, mas o filtro já reprovou nos princípios 1 e 4.'],
+ es:['12 % de los ingresos','Crecimiento rápido con poca concentración aprueba, pero el filtro ya suspendió en los principios 1 y 4.'],
+ fr:['12 % du chiffre d’affaires','Une croissance rapide avec peu de concentration est validée, mais le filtre a déjà échoué aux principes 1 et 4.'],
+ de:['12 % des Umsatzes','Schnelles Wachstum mit geringer Konzentration besteht, aber der Filter ist an Prinzip 1 und 4 schon gescheitert.']},
+bri:{v:0,p:0,k:'P',v2:1,
+ en:['Fibre network, already in 80% of homes','Fibre is a real moat with stable margins, but the 5.8x debt still fails the gate.','52%, stable'],
+ pt:['Rede de fibra, já em 80% dos lares','A fibra é um fosso real com margens estáveis, mas a dívida de 5,8x ainda reprova o filtro.','52%, estável'],
+ es:['Red de fibra, ya en el 80 % de los hogares','La fibra es un foso real con márgenes estables, pero la deuda de 5,8x sigue suspendiendo el filtro.','52 %, estable'],
+ fr:['Réseau fibre, déjà dans 80 % des foyers','La fibre est un vrai avantage avec des marges stables, mais la dette à 5,8x fait toujours échouer le filtre.','52 %, stable'],
+ de:['Glasfasernetz, bereits in 80 % der Haushalte','Glasfaser ist ein echter Burggraben mit stabilen Margen, aber die Schulden von 5,8x lassen den Filter trotzdem scheitern.','52 %, stabil']},
+cor:{v:4,p:3,k:'P',
+ en:['Net cash after selling its buildings','Net cash passes, but the failed moat on principle 1 still fails the gate.'],
+ pt:['Caixa líquido depois de vender os imóveis','Caixa líquido é aprovado, mas o fosso reprovado no princípio 1 ainda reprova o filtro.'],
+ es:['Caja neta tras vender sus edificios','La caja neta aprueba, pero el foso suspendido en el principio 1 sigue suspendiendo el filtro.'],
+ fr:['Trésorerie nette après la vente de ses immeubles','La trésorerie nette est validée, mais l’avantage en échec au principe 1 fait toujours échouer le filtre.'],
+ de:['Nettokasse nach dem Verkauf der Immobilien','Nettokasse besteht, aber der gescheiterte Burggraben bei Prinzip 1 lässt den Filter trotzdem scheitern.']}};
+
 /* Levels and casts (npc = index into the game's NPC list) */
 self.PACK2={
  order:['pf','inv','neg','ent','str','eco'],

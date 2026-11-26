@@ -1030,7 +1030,9 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){retu
 const stl=(c,j)=>(c.bank&&BL[lang][j])||STL[lang][j];
 const gk=(c,j)=>(c.bank&&GBANK[j])||GKEY[j];
 const tname=k=>L.T[TK.indexOf(k)]||L.walk;
-const tx=c=>(TX[lang]&&TX[lang][c.id])||TX.en[c.id];
+const tx=c=>{const t=(TX[lang]&&TX[lang][c.id])||TX.en[c.id];if(!c._v)return t;const x=CVAR[c.id],y=x[lang]||x.en,v=[...t.v],w=[...t.w];v[x.v]=y[0];w[x.p]=y[1];if(x.v2!=null)v[x.v2]=y[2];return {...t,v,w,out:(x.v2==null&&y[2])||t.out}};
+/* a made-up company may come in its alternative version (seeded, so codes and table games stay fair); real companies never change */
+function cvar(id,seed,j){const c=ALL[id],x=self.CVAR&&CVAR[id];if(!x||c.real)return c;if(rng((seed||0)+303+j*17)()<0.5)return c;return {...c,k:c.k.slice(0,x.p)+x.k+c.k.slice(x.p+1),mult:x.mult??c.mult,_v:1}}
 const XL=()=>(self.I18N_X&&I18N_X[lang])||null;
 const lvT=id=>(XL()&&XL().lv[id])||LVTX[id];
 const gT=k=>(XL()&&XL().g[k])||G[k];
@@ -1455,7 +1457,7 @@ function start(id,opt={}){
   const lv=LEVELS.find(l=>l.id===id);if(!lv||((!unlocked(lv)||proLock(lv))&&!opt.vs))return;
   Object.assign(S,{lv,i:0,bank:1e6,start:1e6,stake:0,busy:false,rec:[],sc:null,deck:[],unit:4e4,show:{bank:1e6,stake:0},main:null,mp:opt.mp||null,vs:opt.vs||null,seed:opt.seed??Math.floor(Math.random()*1e6),endKind:'',wk:!!opt.weekly,gid:Math.random()});S.orders=seededOrders(S.seed,8);
   $('home').hidden=true;$('end').hidden=true;$('bubble').classList.remove('show');
-  if(lv.scen)S.sc=scen(lv.scen);else S.deck=lv.deck.map(x=>ALL[x]);
+  if(lv.scen)S.sc=scen(lv.scen);else S.deck=lv.deck.map((x,j)=>cvar(x,S.seed,j));
   if(S.mp){showPass();return}
   if(lv.scen)startScen();else meeting()
 }
@@ -1524,7 +1526,7 @@ const ck=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%1296;return h.t
 function encData(rec){return S.sc?S.sc.rounds.map((_,j)=>rec[j]?rec[j].k:0).join(''):S.deck.map((c,j)=>{const R=rec[j]||{v:[],t:'Avoid'};return R.v.map(x=>x.you).join('')+(R.t==='Walk out'?'w':Math.max(0,TK.indexOf(R.t)))}).join('.')}
 function decodeRec(lv,data,seed){try{if(lv.scen){const sc=scen0(lv.scen,seed);if(data.length!==sc.rounds.length||/[^012]/.test(data))return null;return [...data].map((d,j)=>({k:+d,s:sc.rounds[j].cards[+d].s}))}
   const parts=String(data).split('.');if(parts.length!==lv.deck.length)return null;
-  return parts.map((p,j)=>{const c=ALL[lv.deck[j]],m=p.match(/^([PYF]{0,7})([0-5w])$/);if(!m)throw 0;const R={v:[...m[1]].map((you,q)=>({p:q,you,ans:c.k[q]}))};return finishRec(c,R,m[2]==='w'?'Walk out':TK[+m[2]])})}catch(e){return null}}
+  return parts.map((p,j)=>{const c=cvar(lv.deck[j],seed,j),m=p.match(/^([PYF]{0,7})([0-5w])$/);if(!m)throw 0;const R={v:[...m[1]].map((you,q)=>({p:q,you,ans:c.k[q]}))};return finishRec(c,R,m[2]==='w'?'Walk out':TK[+m[2]])})}catch(e){return null}}
 function makeCode(name,rec,bank){const nm=String(name||'').replace(/~/g,'').trim().slice(0,14)||L.defName;const b=b64e(['1',S.lv.id,S.seed.toString(36),nm,encData(rec),Math.round(bank/1000).toString(36)].join('~'));return 'BR-'+b+ck(b)}
 function parseCode(str){const raw=String(str||'').split(' ').join('').trim(),hit=raw.match(/BR-([A-Za-z0-9_-]{8,})/i),s=hit?hit[1]:raw;if(s.length<8)return null;const b=s.slice(0,-2);if(ck(b)!==s.slice(-2).toLowerCase())return null;
   let parts;try{parts=b64d(b).split('~')}catch(e){return null}
@@ -1542,7 +1544,7 @@ function checkCode(){const r=parseCode($('codeIn').value);S.pending=r;
   $('codeMsg').innerHTML=`<p class='focus'>${esc(fill(L.codeOk,{name:r.name,lv:lvName(r.lv),s:pct0(scoreFor(r.lv,r.rec))}))}</p><div class='row'>${has?`<button class='go' id='codeCmp'>${esc(L.cmpOnly)}</button>`:''}<button class='${has?'ghost':'go'}' id='codeGo'>${esc(L.accept)}</button></div>`;
   ($('codeCmp')||$('codeGo')).focus()}
 function showCompare(r){const lv=r.lv,run=S.runs&&S.runs[lv.id+':'+r.seed];if(!run)return;
-  Object.assign(S,{lv,i:0,sc:lv.scen?scen(lv.scen,r.seed):null,deck:lv.scen?[]:lv.deck.map(x=>ALL[x]),seed:r.seed,cmpR:r,endKind:'cmp',phase:'done',mp:null,vs:null});
+  Object.assign(S,{lv,i:0,sc:lv.scen?scen(lv.scen,r.seed):null,deck:lv.scen?[]:lv.deck.map((x,j)=>cvar(x,r.seed,j)),seed:r.seed,cmpR:r,endKind:'cmp',phase:'done',mp:null,vs:null});
   const mine=decodeRec(lv,run.d,r.seed);if(!mine)return;
   $('endBox').innerHTML=`<div class='pnum'>${esc(L[SUBJ.find(s=>s[0]===lv.sub)[1]])}</div><h2>${esc(lvName(lv))}</h2>${h2h(mine,run.b,r)}<div class='row'><button class='go' id='toHome'>${esc(L.back2)}</button></div>`;
   $('codeDlg').hidden=true;$('home').hidden=true;$('end').hidden=false}
