@@ -1561,14 +1561,14 @@ function renderSeats(){const ps=mpSetup(),n=ps.length;
    (n<4?`<div class='seat add'><button class='ring' id='addP' aria-label='${esc(L.addP)}'>${ico('plus',26)}</button><span class='fine'>${esc(L.addP)}</span></div>`:'')+`</div>`+pmini()}
 function renderHome(){renderSeats();const box=$('homeBody');
   if(S.subj&&SUBJ.some(s=>s[0]===S.subj)){const si=SUBJ.findIndex(s=>s[0]===S.subj),sid=SUBJ.at(si)[0],key=SUBJ.at(si)[1],m=SMETA[sid],lv=LEVELS.filter(l=>l.sub===sid);
-    box.innerHTML=`<button class='ghost back' id='subBack'>${ico('back',20)}<span>${esc(L.allSubjects)}</span></button><div class='subhead' style='--sc:${m[1]}'><span class='sico'>${ico(m[0],34)}</span><div><h3>${esc(L[key])}</h3><span class='fine'>${esc(si?fill(L.buildsOn||'{x}',{x:L[SUBJ.at(si-1)[1]]}):(L.startHere||''))}</span></div></div><div class='tiles'>`+
+    box.innerHTML=`<button class='ghost back' id='subBack'>${ico('back',20)}<span>${esc(L.allSubjects)}</span></button><div class='subhead' style='--sc:${m[1]}'><span class='sico'>${aico(sid,34)}</span><div><h3>${esc(L[key])}</h3><span class='fine'>${esc(si?fill(L.buildsOn||'{x}',{x:L[SUBJ.at(si-1)[1]]}):(L.startHere||''))}</span></div></div><div class='tiles'>`+
      (lv.length?lv.map((l,j)=>{const ok=unlocked(l),pl=proLock(l),st=S.prog[l.id]||0,prevL=lv.at(j-1);
        return `<button class='tile' data-lv='${l.id}' ${ok&&!pl?'':'disabled'}><span class='tl'>${esc(lvName(l))}</span><span class='td'>${esc(pl?L.proOnly:ok?lvT(l.id)[1]:fill(L.unlockAfter,{x:lvName(prevL)}))}</span><span class='tm'>${ok&&!pl?starHtml(st):esc(pl?L.pro:L.locked)} · ${esc(fill(L.mins,{n:l.min}))}</span></button>`}).join('')
      :`<div class='tile soon'><span class='tl'>${esc(L.soon)}</span></div>`)+`</div>`;return}
   const rec=recSubjects();
-  box.innerHTML=playCta()+weeklyCard()+`<div class='trk'><h3>${esc(L.trackPlay)}</h3><span class='fine'>${esc(L.path||'')}</span></div><div class='stiles'>`+
+  box.innerHTML=weeklyCard()+playCta()+`<div class='stiles'>`+
    SUBJ.map(([sid,key],i)=>{const m=SMETA[sid],lv=LEVELS.filter(l=>l.sub===sid),done=lv.filter(l=>(S.prog[l.id]||0)>0).length;
-    return `<button class='stile' data-sub='${sid}' style='--sc:${m[1]}'><span class='snum'>${i+1}</span><span class='sico'>${ico(m[0],34)}</span><span class='sname'>${esc(L[key])}</span><span class='fine'>${esc(fill(L.lvCount,{a:done,n:lv.length}))}${rec.has(sid)?` · <span class='sugg'>${esc(L.suggested)}</span>`:''}</span><span class='bars'>${lv.map(l=>`<i class='${(S.prog[l.id]||0)>0?'on':''}'></i>`).join('')}</span></button>`}).join('')+
+    return `<button class='stile' data-sub='${sid}' style='--sc:${m[1]}'><span class='snum'>${i+1}</span><span class='sico'>${aico(sid,34)}</span><span class='sname'>${esc(L[key])}</span><span class='fine'>${esc(fill(L.lvCount,{a:done,n:lv.length}))}${rec.has(sid)?` · <span class='sugg'>${esc(L.suggested)}</span>`:''}</span><span class='bars'>${lv.map(l=>`<i class='${(S.prog[l.id]||0)>0?'on':''}'></i>`).join('')}</span></button>`}).join('')+
    `</div><div class='trk'><h3>${esc(L.trackJourney)}</h3></div><div class='stiles'>`+
    [['prof','person','#c9a36a',L.jProfT,L.jProfD,true],['health','pulse','#34b3a0',L.jHealthT,L.jHealthD,false],['career','compass','#7fa6ff',L.jCareerT,L.jCareerD,false]].map(([id,ic,c,t,d,on])=>
     `<button class='stile' data-j='${id}' style='--sc:${c}' ${on?'':'disabled'}><span class='sico'>${ico(ic,34)}</span><span class='sname'>${esc(t)}</span><span class='fine'>${esc(d)}</span>${on?'':`<span class='fine soonb'>${esc(L.soon)}</span>`}</button>`).join('')+`</div>`}
@@ -1613,8 +1613,9 @@ function xpHtml(aw,name){if(!aw)return '';
    (aw.got.length?`<div class='newb'>${aw.got.map(id=>{const j=BADGES.findIndex(b=>b[0]===id);return `<span class='bchip'>${ico(BADGES.at(j)[1],18)}${esc(L.newBadge)}: ${esc(L.bdg.at(j)[0])}</span>`}).join('')}</div>`:'')+`</div>`}
 function pstrip(){const xp=S.xp||0,n=lvlOf(xp),a=xpAt(n),b=xpAt(n+1),pct=Math.round((xp-a)/(b-a)*100),sk=S.streak&&(S.streak.last===dayKey(0)||S.streak.last===dayKey(-1))?S.streak.n:0,bc=(S.badges||[]).length;
   return `<button class='pcard' id='trophyBtn'><span class='pc-rank'>${ico('trophy',22)}<b>${esc(fill(L.lvlN,{n}))} · ${esc(rankName(n))}</b></span><span class='xpbar'><i style='width:${pct}%'></i></span><span class='fine'>${esc(fill(L.xpTo,{a:xp,b}))}</span><span class='pc-meta'>${ico('flame',18)}${esc(sk?fill(L.streakN,{n:sk}):L.streak0)} · ${ico('star',18)}${esc(fill(L.badgesN,{a:bc,b:BADGES.length}))}</span></button>`}
-function weeklyCard(){const l=weeklyLevel();if(!l)return '';const done=S.wkDone===weekKey(),m=SMETA[l.sub],sk=SUBJ.find(s=>s[0]===l.sub)[1];
-  return `<button class='wcard' id='weeklyBtn' style='--sc:${m[1]}'><span class='sico'>${ico('calendar',30)}</span><span class='wtxt'><span class='fine'>${esc(L.weeklyT)} · ${esc(L[sk])}</span><span class='sname'>${esc(lvName(l))}</span><span class='fine'>${esc(done?L.weeklyDone:L.weeklyD)}</span></span><span class='wtag'>${done?ico('star',22):'2× XP'}</span></button>`}
+function weeklyCard(){const l=weeklyLevel();if(!l)return '';const done=S.wkDone===weekKey(),sk=SUBJ.find(x=>x[0]===l.sub)[1];
+  if(!S.wkOpen&&!done)return `<button class='wcard wsm' id='weeklyBtn'><span class='wq'>${ico('calendar',22)}<i>?</i></span><span class='wtxt'><b>${esc(L.weeklyT)}</b><span class='fine'>${esc(L.weeklyTease)}</span></span><span class='wtag'>2× XP</span></button>`;
+  return `<div class='wcard wsm open'><span class='wq'>${done?ico('star',22):ico('calendar',22)}</span><span class='wtxt'><span class='fine'>${esc(L.weeklyT)} · ${esc(L[sk])}</span><b>${esc(lvName(l))}</b>${done?`<span class='fine'>${esc(L.weeklyDone)}</span>`:''}</span><button class='go wgo' id='weeklyGo'>${esc(done?L.replay||L.weeklyGo:L.weeklyGo)}${done?'':' · 2×'}</button></div>`}
 function renderTrophy(){const xp=S.xp||0,n=lvlOf(xp),has=new Set(S.badges||[]);
   $('trophyBody').innerHTML=`<p class='focus'><b>${esc(fill(L.lvlN,{n}))} · ${esc(rankName(n))}</b> — ${esc(fill(L.xpTo,{a:xp,b:xpAt(n+1)}))}</p><h3>${esc(L.trophyLad)}</h3><div class='ladder'>`+
    RANKAT.map((at,j)=>`<span class='${n>=at?'on':''}'>${esc(L.ranks.at(j))}<small>${esc(fill(L.lvlN,{n:at}))}</small></span>`).join('')+
@@ -1622,7 +1623,7 @@ function renderTrophy(){const xp=S.xp||0,n=lvlOf(xp),has=new Set(S.badges||[]);
 function openTrophy(){renderTrophy();$('trophyDlg').hidden=false}
 
 /* ================= v10: colour modes (dark = Trading floor, light = Daylight office) ================= */
-Object.assign(ICO,{sliders:'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4',sun:'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'});
+Object.assign(ICO,{down:'M12 5v14 M6 13l6 6 6-6',sliders:'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4',sun:'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'});
 const curMode=()=>S.ui||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
 function applyUi(){const m=curMode(),to=m==='dark'?'light':'dark',lab=to==='light'?L.modeLight:L.modeDark;
   document.documentElement.dataset.mode=m;const tc=document.getElementById('themeColor');if(tc)tc.content=m==='dark'?'#140b2a':'#f7f2e8';
@@ -1631,8 +1632,18 @@ function applyUi(){const m=curMode(),to=m==='dark'?'light':'dark',lab=to==='ligh
 function pmini(){const xp=S.xp||0,n=lvlOf(xp),a=xpAt(n),b=xpAt(n+1),pct=Math.round((xp-a)/(b-a)*100),sk=S.streak&&(S.streak.last===dayKey(0)||S.streak.last===dayKey(-1))?S.streak.n:0,bc=(S.badges||[]).length;
   return `<button class='pmini' id='trophyBtn' aria-label='${esc(L.trophyT)}'><span class='pm-top'>${ico('trophy',18)}<b>${esc(fill(L.lvlN,{n}))} · ${esc(rankName(n))}</b></span><span class='xpbar'><i style='width:${pct}%'></i></span><span class='pm-meta'><span>${esc(fill(L.xpTo,{a:xp,b}))}</span><span title='${esc(sk?fill(L.streakN,{n:sk}):L.streak0)}'>${ico('flame',16)}${sk}</span><span title='${esc(fill(L.badgesN,{a:bc,b:BADGES.length}))}'>${ico('star',16)}${bc}/${BADGES.length}</span></span></button>`}
 function nextLevel(){for(const [sid] of SUBJ)for(const l of LEVELS.filter(l=>l.sub===sid))if(unlocked(l)&&!proLock(l)&&!((S.prog[l.id]||0)>0))return l;return weeklyLevel()}
-function playCta(){const l=nextLevel();if(!l)return '';const m=SMETA[l.sub],sk=SUBJ.find(x=>x[0]===l.sub)[1];
-  return `<button class='playcta' id='playBtn' data-next='${l.id}'><span class='pbig'><svg width='30' height='30' viewBox='0 0 24 24' aria-hidden='true'><path d='M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z' fill='currentColor'/></svg></span><span class='ptxt'><b>${esc(L.playNow)}</b><span>${esc(fill(L.nextUp,{x:lvName(l)}))} · ${esc(L[sk])}</span></span></button>`}
+function playCta(){const l=nextLevel();if(!l)return '';const sk=SUBJ.find(x=>x[0]===l.sub)[1];
+  return `<button class='playcta' id='playBtn' data-next='${l.id}'><span class='pbig'><svg width='30' height='30' viewBox='0 0 24 24' aria-hidden='true'><path d='M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z' fill='currentColor'/></svg></span><span class='ptxt'><b>${esc(L.trackPlay)}</b><span>${esc(fill(L.nextUp,{x:lvName(l)}))} · ${esc(L[sk])}</span></span></button><p class='pickb fine'>${ico('down',16)}${esc(L.pickBelow)}</p>`}
+/* subject icons with their own small motion */
+function aico(sid,s=24){const w=(c,inner)=>`<svg class='ai a-${c}' width='${s}' height='${s}' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${inner}</svg>`;
+  switch(sid){
+   case 'pf':return w('pf',`<path class='w-bill' d='M6 6l9-3 1 3'/><path d='M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><path class='w-tab' d='M16 11h5v4h-5a2 2 0 0 1 0-4z'/>`);
+   case 'inv':return w('inv',`<path d='M3 20h18'/><g class='c-tr'><path d='M5 16l4-5 4 3 6-8'/><path d='M15 6h4v4'/></g>`);
+   case 'neg':return w('neg',`<path class='t1' d='M4 5h11v8H8l-4 3z'/><path class='t2' d='M15 9h5v8l-3-2h-6v-2'/>`);
+   case 'ent':return w('ent',`<g class='r-body'><path d='M12 3c4 2 6 6 5 11l-3 3h-4l-3-3c-1-5 1-9 5-11z'/><path d='M10 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0'/><path class='r-fl' d='M10.5 18.5q1.5 4 3 0'/></g>`);
+   case 'str':return w('str',`<path d='M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0'/><path class='s-in' d='M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0'/><g class='s-dart'><path d='M12 12l7-7'/><path d='M19 5h-3.2M19 5v3.2'/></g>`);
+   case 'eco':return w('eco',`<path d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0'/><path d='M3 12h18'/><g class='g-mer'><path d='M12 3c3 3 3 15 0 18'/><path d='M12 3c-3 3-3 15 0 18'/></g>`);
+  }return ico((SMETA[sid]||['star'])[0],s)}
 document.addEventListener('click',e=>{const pb=e.target.closest('#playBtn');if(pb){startFromHome(pb.dataset.next);return}if(e.target.closest('#trophyBtn')&&!e.target.closest('#homeBody')){openTrophy();return}
   if(e.target.closest('#hmoreBtn')){const bx=document.getElementById('hmoreBox');bx.hidden=!bx.hidden;document.getElementById('hmoreBtn').setAttribute('aria-expanded',!bx.hidden);return}
   if(e.target.closest('#moreBtn')){const o=document.getElementById('moreBox').classList.toggle('open');document.getElementById('moreBtn').setAttribute('aria-expanded',o);return}if(e.target.closest('#modeBtn,#modeBtn2')){S.ui=curMode()==='dark'?'light':'dark';store();applyUi()}});
@@ -1704,7 +1715,7 @@ $('hand').addEventListener('pointermove',e=>{if(!drag)return;const {b}=drag;
 function overDrop(e){const r=$('drop').getBoundingClientRect();return e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-50&&e.clientY<r.bottom+30}
 function endDrag(e){if(!drag)return;const {b,moved}=drag,hit=moved&&overDrop(e),r=b.getBoundingClientRect();drag=null;$('drop').classList.remove('on');b.classList.remove('drag');b.style.left=b.style.top=b.style.width=b.style.transform='';if(!moved||hit)playCard(b,hit?r:null)}
 $('hand').addEventListener('pointerup',endDrag);$('hand').addEventListener('pointercancel',e=>{if(drag){drag.moved=false;endDrag(e)}});
-$('homeBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.lv){startFromHome(b.dataset.lv);return}if(b.dataset.sub){S.subj=b.dataset.sub;renderHome();$('home').querySelector('.dialog').scrollTop=0;return}if(b.id==='subBack'){S.subj=null;renderHome();return}if(b.dataset.j==='prof')openProf();if(b.id==='trophyBtn')openTrophy();if(b.id==='weeklyBtn'){const l=weeklyLevel();startFromHome(l.id,{seed:weekNo()%1e6,weekly:true})}});
+$('homeBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.lv){startFromHome(b.dataset.lv);return}if(b.dataset.sub){S.subj=b.dataset.sub;renderHome();$('home').querySelector('.dialog').scrollTop=0;return}if(b.id==='subBack'){S.subj=null;renderHome();return}if(b.dataset.j==='prof')openProf();if(b.id==='trophyBtn')openTrophy();if(b.id==='weeklyBtn'){S.wkOpen=true;renderHome();return}if(b.id==='weeklyGo'){const l=weeklyLevel();startFromHome(l.id,{seed:weekNo()%1e6,weekly:true})}});
 $('endBox').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){start(b.dataset.lv);return}const id=e.target.id;
   if(id==='toHome')openHome();else if(id==='mpAgain'){const ps=S.mp.players.map(p=>({...p,bank:1e6,rec:[]}));start(S.lv.id,{mp:{players:ps,cur:0}})}else if(id==='chBtn')showCode();else if(id==='chCopy')copyCode()});
 $('levelsBtn').addEventListener('click',openHome);
