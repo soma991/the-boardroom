@@ -5,7 +5,7 @@ import hashlib, json, os, shutil, zipfile
 
 LIVE = '/home/claude/live'
 APP = '/home/claude/app'
-GAME = ['levels.js', 'menu.css', 'theme.css', 'city.js', 'city.css', 'three.min.js']
+GAME = ['levels.js', 'menu.css', 'theme.css', 'city.js', 'city.css', 'three.min.js', 'rooms.js']
 
 for f in GAME:
     shutil.copy(os.path.join(LIVE, f), os.path.join(APP, f))
