@@ -205,6 +205,7 @@ svg stop{transition:stop-color .6s}
       <select id="themeSel" aria-label="Theme"></select>
       <button class="ghost ib modeb" id="modeBtn"></button>
       <button class="ghost" id="avBtn" data-t="avatar">Avatar</button>
+      <button class="ghost ib" id="csBtn"></button>
       </div>
       <button class="ghost" id="levelsBtn" data-t="back2">Levels</button>
     </div>
@@ -265,7 +266,7 @@ svg stop{transition:stop-color .6s}
   <div class="cityhost" id="cityHost"></div>
   <div class="dialog home">
     <div class="homehead"><h2 data-t="title"></h2><div class="row tight"><button class="ghost ib" id="howBtn"><i data-ico="help"></i><span data-t="howto"></span></button><button class="ghost ib" id="custBtn"><i data-ico="person"></i><span data-t="profile"></span></button><button class="ghost ib" id="hmoreBtn" aria-expanded="false"></button></div></div>
-    <div class="row tight hmore" id="hmoreBox" hidden><button class="ghost ib" id="codeBtn"><i data-ico="flag"></i><span data-t="enterCode"></span></button><button class="ghost ib modeb" id="modeBtn2"></button><button class="ghost ib" id="viewBtn"></button><button class="ghost ib" id="flyBtn" aria-pressed="true"></button></div>
+    <div class="row tight hmore" id="hmoreBox" hidden><button class="ghost ib" id="codeBtn"><i data-ico="flag"></i><span data-t="enterCode"></span></button><button class="ghost ib modeb" id="modeBtn2"></button><button class="ghost ib" id="viewBtn"></button><button class="ghost ib" id="flyBtn" aria-pressed="true"></button><button class="ghost ib" id="csBtn2"></button></div>
     <div class="hsheet" id="hsheet"><section class="seats" id="seats"></section>
     <div id="homeBody"></div></div>
   </div>
@@ -946,6 +947,7 @@ e1:{title:'Der Pitch',intro:'Sie und Ihre Mitgründerin Maya haben eine Bestells
 <script src="levels.js"></script>
 <script src="city.js"></script>
 <script src="rooms.js"></script>
+<script src="chars.js"></script>
 <script>{
 /* ================= data ================= */
 const C=[
@@ -1056,7 +1058,7 @@ const sh=(hex,p)=>{const n=parseInt(hex.slice(1),16);const f=c=>Math.max(0,Math.
 const lum=hex=>{const n=parseInt(hex.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
 const S={ui:null,xp:0,streak:null,badges:[],wkDone:'',lastAw:null,gid:0,wk:false,resetArm:false,subj:null,prof:null,mp:null,vs:null,seed:0,orders:[[0,1,2]],mode:'solo',setup:null,runs:{},endKind:'',pending:null,cmpR:null,deck:[],i:0,bank:1e6,unit:4e4,stake:0,v:'',r:0,phase:'idle',busy:false,show:{bank:1e6,stake:0},fb:null,last:null,tok:0,lv:null,rec:[],sc:null,order:[],start:1e6,
  av:{...DEF_AV},prog:{},life:{p:Array.from({length:7},()=>[0,0]),t:[0,0],c:{}},theme:-1,mentor:false,set:'tower',main:null};
-function store(){try{localStorage.setItem('boardroom.v5',JSON.stringify({lang,av:S.av,prog:S.prog,life:S.life,theme:S.theme,mentor:S.mentor,mode:S.setup&&S.setup.length>1?'mp':'solo',setup:S.setup,runs:S.runs,prof:S.prof,xp:S.xp,streak:S.streak,badges:S.badges,wkDone:S.wkDone,ui:S.ui,fly:S.fly!==false,lv2:!!S.listView}))}catch(e){}}
+function store(){try{localStorage.setItem('boardroom.v5',JSON.stringify({lang,av:S.av,prog:S.prog,life:S.life,theme:S.theme,mentor:S.mentor,mode:S.setup&&S.setup.length>1?'mp':'solo',setup:S.setup,runs:S.runs,prof:S.prof,xp:S.xp,streak:S.streak,badges:S.badges,wkDone:S.wkDone,ui:S.ui,fly:S.fly!==false,lv2:!!S.listView,cs:S.cs||'city'}))}catch(e){}}
 function load(){try{const d5=JSON.parse(localStorage.getItem('boardroom.v5')||'null'),d4=JSON.parse(localStorage.getItem('boardroom.v4')||'null'),d=d5||d4;
   if(d){if(UI[d.lang])lang=d.lang;if(d.prog)S.prog=d.prog;if(d.life&&d.life.p)S.life=d.life}
   if(d5){if(d5.av)S.av={...DEF_AV,...d5.av};if(typeof d5.theme==='number')S.theme=d5.theme;S.mentor=!!d5.mentor;if(d5.mode==='mp')S.mode='mp';if(Array.isArray(d5.setup))S.setup=d5.setup;if(d5.runs)S.runs=d5.runs;if(d5.prof)S.prof=d5.prof;S.xp=d5.xp||0;S.streak=d5.streak||null;S.badges=d5.badges||[];S.wkDone=d5.wkDone||'';S.ui=d5.ui||null;if(d5.mode!=='mp'&&Array.isArray(S.setup))S.setup=S.setup.slice(0,1)}
@@ -1065,7 +1067,8 @@ function load(){try{const d5=JSON.parse(localStorage.getItem('boardroom.v5')||'n
 /* ================= characters (3D-style vector) ================= */
 const P={};let DEFS='';
 function lipCol(skin){const l=lum(skin);return l>.7?'#c4706a':l>.5?'#b0645a':'#8f4f42'}
-function grads(o,id){const lip=o.lip||lipCol(o.skin),hw=o.hw||'#c0392b';
+function grads(o,id){return S.cs!=='classic'&&self.CharStyle?CharStyle.grads(o,id,sh,lipCol):gradsClassic(o,id)}
+function gradsClassic(o,id){const lip=o.lip||lipCol(o.skin),hw=o.hw||'#c0392b';
   return `<linearGradient id="sk-${id}" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="${sh(o.skin,14)}"/><stop offset=".5" stop-color="${o.skin}"/><stop offset="1" stop-color="${sh(o.skin,-24)}"/></linearGradient>
   <radialGradient id="h3-${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${sh(o.skin,34)}"/><stop offset=".28" stop-color="${sh(o.skin,13)}"/><stop offset=".6" stop-color="${o.skin}"/><stop offset=".86" stop-color="${sh(o.skin,-26)}"/><stop offset="1" stop-color="${sh(o.skin,-42)}"/></radialGradient>
   <radialGradient id="nz-${id}" cx=".42" cy=".3" r=".7"><stop offset="0" stop-color="${sh(o.skin,32)}"/><stop offset=".55" stop-color="${sh(o.skin,4)}"/><stop offset="1" stop-color="${sh(o.skin,-22)}"/></radialGradient>
@@ -1202,7 +1205,7 @@ function propsSVG(set,m){if(self.Rooms)return Rooms.props(set,m,hand);
 /* ================= scene ================= */
 function applyTheme(){const night=S.theme===1||(S.theme!==0&&curMode()==='dark'),t=self.Rooms?Rooms.vars(S.set,night):THEMES[0][1];for(const k in t)document.documentElement.style.setProperty('--'+k,t[k])}
 function setScene(set,cast){ // cast: array of looks; one has main:1
-  S.set=set;S.main=null;DEFS='';for(const k in P)if(k!=='ada'&&k!=='adai')delete P[k];
+  S.set=set;S.lastCast=cast;S.main=null;DEFS='';for(const k in P)if(k!=='ada'&&k!=='adai')delete P[k];
   const n=cast.length,xs=n===3?[1010,1200,1392]:n===2?[1110,1330]:[1220];
   let B='',Lm='',Sh='';
   const you=seated(avLook(curAv()),'you',300);B+=you[0];Lm+=you[1];Sh+=you[2];
@@ -1697,7 +1700,7 @@ $('avBtn').addEventListener('click',openAv);$('custBtn').addEventListener('click
 /* ================= language & theme ================= */
 function fillThemeSel(){$('themeSel').innerHTML=`<option value="-1">${esc(L.theme)}: ${esc(L.auto)}</option>`+L.thNames.map((n,j)=>`<option value="${j}">${esc(n)}</option>`).join('');$('themeSel').value=S.theme;$('themeSel').setAttribute('aria-label',L.theme)}
 function idleScene(){setScene('tower',castFor(C[0],0));setPlate(`${L.ceo} · Lumora`,C[0].col);$('ceoWho').textContent=L.ceo;$('bubble').classList.remove('show')}
-function applyLang(){
+function applyLang(){if(typeof updCsBtns==='function')updCsBtns();
   L=UI[lang];document.documentElement.lang=lang;document.title=L.title;
   for(const el of document.querySelectorAll('[data-t]'))el.innerHTML=L[el.dataset.t];
   $('langSel').setAttribute('aria-label',L.lang);fillThemeSel();$('mentorBtn').setAttribute('aria-label',S.mentor?L.mentorHide:L.mentorShow);
@@ -1771,7 +1774,8 @@ function journeyTiles(){return [['prof','person','#c9a36a',L.jProfT,L.jProfD,tru
 function cityItems(){const nx=nextLevel();return SUBJ.map(([sid,key])=>{const lv=LEVELS.filter(l=>l.sub===sid),done=lv.filter(l=>(S.prog[l.id]||0)>0).length;
    return {sid,name:esc(L[key]),meta:esc(fill(L.lvCount,{a:done,n:lv.length})),icon:aico(sid,20),next:!!nx&&nx.sub===sid&&!((S.prog[nx.id]||0)>0),nextTx:esc(L.cNext),aria:esc(L[key]+', '+City.name(sid,lang))}})
   .concat([{sid:'home',name:esc(L.trackJourney),meta:esc(City.name('home',lang)),icon:ico('house',20),next:false,aria:esc(L.trackJourney+', '+City.name('home',lang))}])}
-function updViewBtns(){const v=$('viewBtn'),f=$('flyBtn');if(!v)return;v.hidden=!self.City||City.ok===false;const on=cityOn();
+function updCsBtns(){for(const id of ['csBtn','csBtn2']){const b=$(id);if(!b)continue;b.innerHTML=ico('person',20)+`<span>${esc(L.csLab)}: ${esc(S.cs==='classic'?L.csClassic:L.csCity)}</span>`;b.hidden=!self.CharStyle}}
+function updViewBtns(){updCsBtns();const v=$('viewBtn'),f=$('flyBtn');if(!v)return;v.hidden=!self.City||City.ok===false;const on=cityOn();
   v.innerHTML=ico(on?'list':'map',20)+`<span>${esc(on?L.cList:L.cMap)}</span>`;
   f.innerHTML=ico('plane',20)+`<span>${esc(L.cFly)}: ${esc(S.fly!==false?L.cOn:L.cOff)}</span>`;f.setAttribute('aria-pressed',S.fly!==false);f.hidden=v.hidden}
 function cityHome(box){const on=cityOn();$('home').classList.toggle('citymode',on);updViewBtns();for(const [id,k] of [['howBtn','howto'],['custBtn','profile'],['hmoreBtn','settings']]){const b=$(id);if(b){b.setAttribute('aria-label',L[k]);b.title=L[k]}}if(!on)return false;
@@ -1783,14 +1787,16 @@ function cityHome(box){const on=cityOn();$('home').classList.toggle('citymode',o
 function flyInto(lv,seed,go){const sk=SUBJ.find(x=>x[0]===lv.sub)[1];
   City.fly({lv,seed,dark:curMode()==='dark',kicker:esc(L.cMission+' · '+L[sk]),title:esc(lvName(lv)),place:esc(City.name(City.spotFor(lv),lang)),skip:esc(L.cSkip)},go)}
 function setMini(lv){const b=$('miniBtn');if(!b||!self.City)return;const sp=City.spotFor(lv);b.innerHTML=City.miniSvg(sp);b.style.setProperty('--pc',(SMETA[lv.sub]||['','#fff'])[1]);b.setAttribute('aria-label',L.cCity+': '+City.name(sp,lang));b.dataset.spot=sp}
-document.addEventListener('click',e=>{const t=e.target.closest('#listBtn,#viewBtn,#flyBtn,#miniBtn');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('#listBtn,#viewBtn,#flyBtn,#miniBtn,#csBtn,#csBtn2');if(!t)return;
+  if(t.id==='csBtn'||t.id==='csBtn2'){S.cs=S.cs==='classic'?'city':'classic';store();CharStyle.apply(S.cs);updCsBtns();
+    if($('home').hidden&&S.lastCast){const pl=$('plate').innerHTML,bub=$('bubble').className;setScene(S.set,S.lastCast);$('plate').innerHTML=pl;$('bubble').className=bub}else renderHome();return}
   if(t.id==='flyBtn'){S.fly=!(S.fly!==false);store();updViewBtns();return}
   if(t.id==='miniBtn'){const p=$('pop');$('popT').textContent=L.cHere;$('popX').textContent=City.name(t.dataset.spot||'eco',lang);p.hidden=false;const b=t.getBoundingClientRect(),w=Math.min(260,innerWidth-24);p.style.width=w+'px';p.style.left=Math.min(Math.max(12,b.left),innerWidth-w-12)+'px';p.style.top=(b.bottom+8)+'px';S.popFrom=null;return}
   S.listView=!S.listView;if(!S.listView)S.subj=null;store();renderHome();$('home').querySelector('.dialog').scrollTop=0});
 new ResizeObserver(()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()}).observe($('hsheet'));
 addEventListener('resize',()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()});
 
-load();if(S.theme>1)S.theme=-1;try{const d=JSON.parse(localStorage.getItem('boardroom.v5')||'{}');S.fly=d.fly!==false;S.listView=!!d.lv2}catch(e){}$('langSel').value=lang;applyLang();setMentor(S.mentor);renderHome();
+load();if(S.theme>1)S.theme=-1;try{const d=JSON.parse(localStorage.getItem('boardroom.v5')||'{}');S.fly=d.fly!==false;S.listView=!!d.lv2;S.cs=d.cs==='classic'?'classic':'city'}catch(e){S.cs='city'}if(self.CharStyle)CharStyle.apply(S.cs);$('langSel').value=lang;applyLang();setMentor(S.mentor);renderHome();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

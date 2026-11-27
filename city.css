@@ -72,3 +72,5 @@
 .minimap:empty{display:none}
 .minimap svg{display:block}
 @media(min-width:761px){.top h1{white-space:nowrap;flex:none}}
+/* stage 3: City-style characters drop the soft glossy highlights (Classic keeps them) */
+:root[data-cs=city] .p [filter="url(#soft2)"]{display:none}
