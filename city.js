@@ -323,6 +323,10 @@ self.City={
   focus(sid,now){C.focus=sid||null;if(C.pins)for(const el of C.pins.children)el.classList.toggle('on',el.dataset.sid===C.focus);if(!C.ok)return;const b=baseR();
     view.auto=!sid;const zf=view.insL>0?.72:.6;if(sid&&LM[sid]){const [x,z]=LM[sid];if(now){view.tx=x;view.tz=z;view.r=b*zf;dirty=true;kick()}else tweenTo(x,z,b*zf)}else{if(now){view.tx=0;view.tz=-4;view.r=b;dirty=true;kick()}else tweenTo(0,-4,b)}},
   refresh(){dirty=true;relayout()},
+  // render one still from a chosen camera (used to make the app icon and cover images); returns a PNG data URL
+  shot(o){if(!C.ok||C.flying)return null;const pr=renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(o.w,o.h,false);cam.clearViewOffset();cam.aspect=o.w/o.h;cam.fov=o.fov||38;cam.updateProjectionMatrix();
+    setMood(o.mood||'clear',o.seed||7);clouds.visible=!!o.clouds;moveCars(0);cam.position.set(...o.pos);cam.lookAt(...o.look);if(o.fogFar){scene.fog.near=o.fogFar*.45;scene.fog.far=o.fogFar}renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/png');
+    renderer.setPixelRatio(pr);cam.fov=38;setMood(C.dark?'night':'clear',7);clouds.visible=false;relayout();return url},
   fly(o,done){if(C.ok){flyTo(o,done);return}if(C.ok===false||!C.booting){done();return}ready(ok=>ok?flyTo(o,done):done())}
 };
 })();

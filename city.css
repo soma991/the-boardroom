@@ -76,3 +76,7 @@
 :root[data-cs=city] .p [filter="url(#soft2)"]{display:none}
 .top h1{cursor:pointer}
 .minimap{cursor:pointer;transition:transform .15s}.minimap:hover{transform:scale(1.08)}
+/* the cover photo of the city shows while the 3D city loads */
+#home.citymode .cityhost{background:#5d8fd6 url(cover-wide.jpg) center/cover no-repeat}
+:root[data-mode=dark] #home.citymode .cityhost{background:#080b26 url(cover-wide-night.jpg) center/cover no-repeat}
+@media (orientation:portrait){#home.citymode .cityhost{background-image:url(cover-tall.jpg)}:root[data-mode=dark] #home.citymode .cityhost{background-image:url(cover-tall-night.jpg)}}
