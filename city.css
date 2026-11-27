@@ -74,3 +74,5 @@
 @media(min-width:761px){.top h1{white-space:nowrap;flex:none}}
 /* stage 3: City-style characters drop the soft glossy highlights (Classic keeps them) */
 :root[data-cs=city] .p [filter="url(#soft2)"]{display:none}
+.top h1{cursor:pointer}
+.minimap{cursor:pointer;transition:transform .15s}.minimap:hover{transform:scale(1.08)}

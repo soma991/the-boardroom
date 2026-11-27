@@ -1786,12 +1786,13 @@ function cityHome(box){const on=cityOn();$('home').classList.toggle('citymode',o
   box.innerHTML=playCta().replace(esc(L.pickBelow),esc(L.pickMap))+weeklyCard()+`<div class='cmaprow'><button class='ghost ib' id='listBtn'>${ico('list',20)}<span>${esc(L.cList)}</span></button><span class='fine'>${esc(L.cHint)}</span></div>`;return true}
 function flyInto(lv,seed,go){const sk=SUBJ.find(x=>x[0]===lv.sub)[1];
   City.fly({lv,seed,dark:curMode()==='dark',kicker:esc(L.cMission+' · '+L[sk]),title:esc(lvName(lv)),place:esc(City.name(City.spotFor(lv),lang)),skip:esc(L.cSkip)},go)}
-function setMini(lv){const b=$('miniBtn');if(!b||!self.City)return;const sp=City.spotFor(lv);b.innerHTML=City.miniSvg(sp);b.style.setProperty('--pc',(SMETA[lv.sub]||['','#fff'])[1]);b.setAttribute('aria-label',L.cCity+': '+City.name(sp,lang));b.dataset.spot=sp}
-document.addEventListener('click',e=>{const t=e.target.closest('#listBtn,#viewBtn,#flyBtn,#miniBtn,#csBtn,#csBtn2');if(!t)return;
+function setMini(lv){const b=$('miniBtn');if(!b||!self.City)return;const sp=City.spotFor(lv);b.innerHTML=City.miniSvg(sp);b.style.setProperty('--pc',(SMETA[lv.sub]||['','#fff'])[1]);b.setAttribute('aria-label',L.cCity+' · '+City.name(sp,lang));b.title=L.cCity;b.dataset.spot=sp}
+function toCity(){$('levelsBtn').click();if(cityOn()){S.subj=null;renderHome()}}
+document.addEventListener('click',e=>{if(e.target.closest('.top h1')&&$('home').hidden){toCity();return}const t=e.target.closest('#listBtn,#viewBtn,#flyBtn,#miniBtn,#csBtn,#csBtn2');if(!t)return;
   if(t.id==='csBtn'||t.id==='csBtn2'){S.cs=S.cs==='classic'?'city':'classic';store();CharStyle.apply(S.cs);updCsBtns();
     if($('home').hidden&&S.lastCast){const pl=$('plate').innerHTML,bub=$('bubble').className;setScene(S.set,S.lastCast);$('plate').innerHTML=pl;$('bubble').className=bub}else renderHome();return}
   if(t.id==='flyBtn'){S.fly=!(S.fly!==false);store();updViewBtns();return}
-  if(t.id==='miniBtn'){const p=$('pop');$('popT').textContent=L.cHere;$('popX').textContent=City.name(t.dataset.spot||'eco',lang);p.hidden=false;const b=t.getBoundingClientRect(),w=Math.min(260,innerWidth-24);p.style.width=w+'px';p.style.left=Math.min(Math.max(12,b.left),innerWidth-w-12)+'px';p.style.top=(b.bottom+8)+'px';S.popFrom=null;return}
+  if(t.id==='miniBtn'){toCity();return}
   S.listView=!S.listView;if(!S.listView)S.subj=null;store();renderHome();$('home').querySelector('.dialog').scrollTop=0});
 new ResizeObserver(()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()}).observe($('hsheet'));
 addEventListener('resize',()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()});
