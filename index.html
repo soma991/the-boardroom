@@ -1550,10 +1550,12 @@ function parseCode(str){const raw=String(str||'').split(' ').join('').trim(),hit
   const [v,lid,seed36,name,data,bank36]=parts;if(v!=='1'||parts.length!==6)return null;const lv=LEVELS.find(l=>l.id===lid),seed=parseInt(seed36,36);if(!lv||!(seed>=0))return null;
   const rec=decodeRec(lv,data,seed);if(!rec)return null;return {lv,seed,name:String(name||'?').slice(0,14),rec,bank:(parseInt(bank36,36)||0)*1000}}
 function saveRun(){S.runs=S.runs||{};const k=S.lv.id+':'+S.seed;delete S.runs[k];S.runs[k]={d:encData(S.rec),b:S.bank};const ks=Object.keys(S.runs);while(ks.length>20)delete S.runs[ks.shift()]}
-function showCode(){const code=makeCode(S.av.name||L.defName,S.rec,S.bank);
-  $('chBox').innerHTML=`<p class='fine'>${esc(L.chTx)}</p><div class='codebox'><input id='chCode' readonly value='${esc(code)}' aria-label='${esc(L.challenge)}'><button class='go' id='chCopy'>${esc(L.copy)}</button></div><p class='fine' id='chMsg' aria-live='polite'></p>`;$('chCode').select()}
-function copyCode(){const i=$('chCode'),done=()=>{$('chMsg').textContent=L.copied};i.select();
-  (navigator.clipboard?navigator.clipboard.writeText(L.shareTx+' '+i.value):Promise.reject()).then(done).catch(()=>{try{if(document.execCommand('copy'))done()}catch(e){}})}
+const APP_URL='https://soma991.github.io/the-boardroom/';
+function showCode(){const code=makeCode(S.av.name||L.defName,S.rec,S.bank),link=APP_URL+'#'+code;
+  $('chBox').innerHTML=`<p class='fine'>${esc(L.chTx2)}</p><div class='codebox'><input id='chCode' readonly value='${esc(link)}' data-code='${esc(code)}' aria-label='${esc(L.challenge)}'><button class='go' id='chCopy'>${esc(navigator.share?L.shareBtn:L.copy)}</button></div><p class='fine'>${esc(fill(L.chOr,{c:code,s:L.settings,e:L.enterCode}))}</p><p class='fine' id='chMsg' aria-live='polite'></p>`;$('chCode').select()}
+function copyCode(){const i=$('chCode'),link=i.value,done=()=>{$('chMsg').textContent=L.copied};
+  const copy=()=>{i.select();(navigator.clipboard?navigator.clipboard.writeText(L.shareTx2+'\n'+link):Promise.reject()).then(done).catch(()=>{try{if(document.execCommand('copy'))done()}catch(e){}})};
+  if(navigator.share)navigator.share({title:L.title||'The Boardroom',text:L.shareTx2,url:link}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()}
 function openCode(v){$('codeIn').value=v||'';$('codeMsg').innerHTML='';S.pending=null;$('codeDlg').hidden=false;$('codeIn').focus();if(v)checkCode()}
 function checkCode(){const r=parseCode($('codeIn').value);S.pending=r;
   if(!r){$('codeMsg').innerHTML=`<p class='bad'>${esc(L.codeBad)}</p>`;return}
@@ -1806,7 +1808,14 @@ document.addEventListener('click',e=>{if(e.target.closest('.top h1')&&$('home').
 {const ro=new ResizeObserver(()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()});for(const id of ['hsheet','seats','homeBody'])ro.observe($(id))}
 addEventListener('resize',()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()});
 
-load();if(S.theme>1)S.theme=-1;try{const d=JSON.parse(localStorage.getItem('boardroom.v5')||'{}');S.fly=d.fly!==false;S.listView=!!d.lv2;S.cs=d.cs==='classic'?'classic':'city'}catch(e){S.cs='city'}if(self.CharStyle)CharStyle.apply(S.cs);$('langSel').value=lang;applyLang();setMentor(S.mentor);renderHome();
+Object.assign(UI.en,{shareBtn:'Share',chTx2:'Send this link to a friend. It opens the game straight into the same meeting; afterwards you both see each other’s calls side by side.',shareTx2:'Can you beat my score in The Boardroom? Tap the link to play the same meeting:',chOr:'Or they can enter the code {c} under {s} › {e}.'});
+Object.assign(UI.pt,{shareBtn:'Compartilhar',chTx2:'Envie este link a um amigo. Ele abre o jogo direto na mesma reunião; depois vocês dois veem as decisões um do outro lado a lado.',shareTx2:'Consegue superar minha pontuação em A Sala do Conselho? Toque no link para jogar a mesma reunião:',chOr:'Ou ele pode inserir o código {c} em {s} › {e}.'});
+Object.assign(UI.es,{shareBtn:'Compartir',chTx2:'Envíe este enlace a un amigo. Abre el juego directamente en la misma reunión; después ambos verán las decisiones del otro, una junto a otra.',shareTx2:'¿Puede superar mi puntuación en La Sala de Juntas? Toque el enlace para jugar la misma reunión:',chOr:'O puede introducir el código {c} en {s} › {e}.'});
+Object.assign(UI.fr,{shareBtn:'Partager',chTx2:'Envoyez ce lien à un ami. Il ouvre le jeu directement dans la même réunion ; ensuite, chacun voit les choix de l’autre côte à côte.',shareTx2:'Saurez-vous battre mon score à La Salle du Conseil ? Touchez le lien pour jouer la même réunion :',chOr:'Il peut aussi saisir le code {c} dans {s} › {e}.'});
+Object.assign(UI.de,{shareBtn:'Teilen',chTx2:'Schicken Sie diesen Link an einen Freund. Er öffnet das Spiel direkt in derselben Sitzung; danach sehen Sie beide die Entscheidungen des anderen nebeneinander.',shareTx2:'Schlagen Sie meine Punktzahl im Spiel „Der Sitzungssaal“? Tippen Sie auf den Link, um dieselbe Sitzung zu spielen:',chOr:'Oder er gibt den Code {c} unter {s} › {e} ein.'});
+function codeFromHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(/^BR-/i.test(h)){openCode(h);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+addEventListener('hashchange',codeFromHash);
+load();if(S.theme>1)S.theme=-1;try{const d=JSON.parse(localStorage.getItem('boardroom.v5')||'{}');S.fly=d.fly!==false;S.listView=!!d.lv2;S.cs=d.cs==='classic'?'classic':'city'}catch(e){S.cs='city'}if(self.CharStyle)CharStyle.apply(S.cs);$('langSel').value=lang;applyLang();setMentor(S.mentor);renderHome();codeFromHash();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
