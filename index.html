@@ -274,8 +274,8 @@ svg stop{transition:stop-color .6s}
   <div class="dialog home">
     <div class="homehead"><h2 data-t="title"></h2><div class="row tight"><button class="ghost ib" id="howBtn"><i data-ico="help"></i><span data-t="howto"></span></button><button class="ghost ib" id="custBtn"><i data-ico="person"></i><span data-t="profile"></span></button><button class="ghost ib" id="hmoreBtn" aria-expanded="false"></button></div></div>
     <div class="row tight hmore" id="hmoreBox" hidden><button class="ghost ib" id="codeBtn"><i data-ico="flag"></i><span data-t="enterCode"></span></button><button class="ghost ib modeb" id="modeBtn2"></button><button class="ghost ib" id="viewBtn"></button><button class="ghost ib" id="flyBtn" aria-pressed="true"></button><button class="ghost ib" id="csBtn2"></button></div>
-    <div class="hsheet" id="hsheet"><section class="seats" id="seats"></section>
-    <div id="homeBody"></div></div>
+    <section class="seats" id="seats"></section>
+    <div class="hsheet" id="hsheet"><div id="homeBody"></div></div>
   </div>
 </div>
 <div class="overlay" id="rules" hidden>
@@ -1775,7 +1775,9 @@ const cityOn=()=>!S.listView&&!!self.City&&City.ok!==false;
 const wideHome=()=>innerWidth>=900;
 const cityApi={onPick(sid){S.subj=sid;renderHome();$('hsheet').scrollTop=0;if(!wideHome())$('hsheet').classList.add('up')},
   onFail(){renderHome()},
-  insets(){const sh=$('hsheet').getBoundingClientRect(),hd=$('home').querySelector('.homehead').getBoundingClientRect();return wideHome()?{left:Math.max(0,sh.right),bottom:0,top:0}:{left:0,bottom:Math.max(0,innerHeight-sh.top),top:hd.bottom}}};
+  insets(){const st=$('seats').getBoundingClientRect(),top=Math.max(st.bottom,$('home').querySelector('.homehead').getBoundingClientRect().bottom);
+    if($('home').classList.contains('ov')){const hb=$('homeBody').getBoundingClientRect();return {left:0,top,bottom:Math.max(0,innerHeight-hb.top)}}
+    const sh=$('hsheet').getBoundingClientRect();return wideHome()?{left:Math.max(0,sh.right),bottom:0,top:0}:{left:0,bottom:Math.max(0,innerHeight-sh.top),top}}};
 function journeyTiles(){return [['prof','person','#c9a36a',L.jProfT,L.jProfD,true],['health','pulse','#34b3a0',L.jHealthT,L.jHealthD,false],['career','compass','#7fa6ff',L.jCareerT,L.jCareerD,false]].map(([id,ic,c,t,d,on])=>
   `<button class='stile' data-j='${id}' style='--sc:${c}' ${on?'':'disabled'}><span class='sico'>${ico(ic,34)}</span><span class='sname'>${esc(t)}</span><span class='fine'>${esc(d)}</span>${on?'':`<span class='fine soonb'>${esc(L.soon)}</span>`}</button>`).join('')}
 function cityItems(){const nx=nextLevel();return SUBJ.map(([sid,key])=>{const lv=LEVELS.filter(l=>l.sub===sid),done=lv.filter(l=>(S.prog[l.id]||0)>0).length;
@@ -1785,12 +1787,12 @@ function updCsBtns(){for(const id of ['csBtn','csBtn2']){const b=$(id);if(!b)con
 function updViewBtns(){updCsBtns();const v=$('viewBtn'),f=$('flyBtn');if(!v)return;v.hidden=!self.City||City.ok===false;const on=cityOn();
   v.innerHTML=ico(on?'list':'map',20)+`<span>${esc(on?L.cList:L.cMap)}</span>`;
   f.innerHTML=ico('plane',20)+`<span>${esc(L.cFly)}: ${esc(S.fly!==false?L.cOn:L.cOff)}</span>`;f.setAttribute('aria-pressed',S.fly!==false);f.hidden=v.hidden}
-function cityHome(box){const on=cityOn();$('home').classList.toggle('citymode',on);updViewBtns();for(const [id,k] of [['howBtn','howto'],['custBtn','profile'],['hmoreBtn','settings']]){const b=$(id);if(b){b.setAttribute('aria-label',L[k]);b.title=L[k]}}if(!on)return false;
+function cityHome(box){const on=cityOn();$('home').classList.toggle('citymode',on);$('home').classList.toggle('ov',on&&!S.subj);updViewBtns();for(const [id,k] of [['howBtn','howto'],['custBtn','profile'],['hmoreBtn','settings']]){const b=$(id);if(b){b.setAttribute('aria-label',L[k]);b.title=L[k]}}if(!on)return false;
   City.mount($('cityHost'),cityApi);City.set({lang,dark:curMode()==='dark',items:cityItems()});const sid=S.subj;
   if(sid==='home'){City.focus('home');box.innerHTML=`<button class='ghost back' id='subBack'>${ico('back',20)}<span>${esc(L.cCity)}</span></button><div class='subhead' style='--sc:${'#c98b5a'}'><span class='sico'>${ico('house',34)}</span><div><h3>${esc(L.trackJourney)}</h3><span class='fine'>${esc(City.name('home',lang))}</span></div></div><div class='stiles'>${journeyTiles()}</div>`;return true}
   if(sid&&SUBJ.some(s=>s[0]===sid)){City.focus(sid);return false}
   City.focus(null);$('hsheet').classList.remove('up');
-  box.innerHTML=playCta().replace(esc(L.pickBelow),esc(L.pickMap))+weeklyCard()+`<div class='cmaprow'><button class='ghost ib' id='listBtn'>${ico('list',20)}<span>${esc(L.cList)}</span></button><span class='fine'>${esc(L.cHint)}</span></div>`;return true}
+  box.innerHTML=playCta().replace(esc(L.pickBelow),esc(L.pickMap))+weeklyCard()+`<button class='ghost ib clist' id='listBtn' title='${esc(L.cList)}' aria-label='${esc(L.cList)}'>${ico('list',20)}<span>${esc(L.cList)}</span></button>`;return true}
 function flyInto(lv,seed,go){const sk=SUBJ.find(x=>x[0]===lv.sub)[1];
   City.fly({lv,seed,dark:curMode()==='dark',kicker:esc(L.cMission+' · '+L[sk]),title:esc(lvName(lv)),place:esc(City.name(City.spotFor(lv),lang)),skip:esc(L.cSkip)},go)}
 function setMini(lv){const b=$('miniBtn');if(!b||!self.City)return;const sp=City.spotFor(lv);b.innerHTML=City.miniSvg(sp);b.style.setProperty('--pc',(SMETA[lv.sub]||['','#fff'])[1]);b.setAttribute('aria-label',L.cCity+' · '+City.name(sp,lang));b.title=L.cCity;b.dataset.spot=sp}
@@ -1801,7 +1803,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.top h1')&&$('home').
   if(t.id==='flyBtn'){S.fly=!(S.fly!==false);store();updViewBtns();return}
   if(t.id==='miniBtn'){toCity();return}
   S.listView=!S.listView;if(!S.listView)S.subj=null;store();renderHome();$('home').querySelector('.dialog').scrollTop=0});
-new ResizeObserver(()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()}).observe($('hsheet'));
+{const ro=new ResizeObserver(()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()});for(const id of ['hsheet','seats','homeBody'])ro.observe($(id))}
 addEventListener('resize',()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()});
 
 load();if(S.theme>1)S.theme=-1;try{const d=JSON.parse(localStorage.getItem('boardroom.v5')||'{}');S.fly=d.fly!==false;S.listView=!!d.lv2;S.cs=d.cs==='classic'?'classic':'city'}catch(e){S.cs='city'}if(self.CharStyle)CharStyle.apply(S.cs);$('langSel').value=lang;applyLang();setMentor(S.mentor);renderHome();

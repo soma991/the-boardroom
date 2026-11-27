@@ -8,17 +8,16 @@
 
 /* glass panels laid over the city */
 #home.citymode .dialog.home{position:absolute;inset:0;max-width:none;max-height:none;width:auto;padding:0;border-radius:0;background:none;box-shadow:none;overflow:visible;pointer-events:none}
-#home.citymode .homehead,#home.citymode .hmore,#home.citymode .hsheet{pointer-events:auto;background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(10,8,30,.28)}
+#home.citymode .homehead,#home.citymode .hmore,#home.citymode .hsheet,#home.citymode .seats{pointer-events:auto;background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(10,8,30,.28)}
 #home.citymode .homehead{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;padding:6px 6px 6px 16px;border-radius:18px;flex-wrap:nowrap}
 #home.citymode .homehead h2{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #home.citymode .homehead .row{flex-wrap:nowrap}
 #home.citymode .hmore{position:absolute;top:calc(70px + env(safe-area-inset-top));right:10px;max-width:calc(100% - 20px);padding:8px;border-radius:16px;margin:0;display:flex;flex-wrap:wrap;gap:6px}
 #home.citymode .hmore[hidden]{display:none}
+#home.citymode .hmore{z-index:3}
 #home.citymode .hsheet{position:absolute;left:0;right:0;bottom:0;max-height:46svh;overflow:auto;overscroll-behavior:contain;padding:6px 14px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;display:flex;flex-direction:column;transition:max-height .3s ease}
 #home.citymode .hsheet.up{max-height:64svh}
 #home.citymode .hsheet::before{content:'';display:block;flex:none;width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 6px}
-#home.citymode #homeBody{order:0}
-#home.citymode .seats{order:1;margin-top:14px}
 #home.citymode .playcta{margin-top:4px}
 #home.citymode .back{margin-top:4px}
 .cmaprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
@@ -26,9 +25,9 @@
 @media(min-width:900px){
  #home.citymode .homehead{left:16px;right:auto;width:400px;top:16px}
  #home.citymode .hmore{left:16px;right:auto;top:78px;width:400px}
- #home.citymode .hsheet,#home.citymode .hsheet.up{left:16px;right:auto;top:78px;bottom:16px;width:400px;max-height:none;border-radius:20px;padding:14px 16px}
+ #home.citymode .hsheet,#home.citymode .hsheet.up{left:16px;right:auto;top:150px;bottom:16px;width:400px;max-height:none;border-radius:20px;padding:14px 16px}
  #home.citymode .hsheet::before{display:none}
- #home.citymode .hmore:not([hidden])+.hsheet{top:140px}
+ #home.citymode .hmore:not([hidden])~.hsheet{top:212px}
  #home.citymode .stiles{grid-template-columns:1fr 1fr}
 }
 #home.citymode .homehead .row .ghost span{display:none}#home.citymode .homehead .row .ghost{padding:0 10px;min-width:44px;justify-content:center}
@@ -80,3 +79,44 @@
 #home.citymode .cityhost{background:#5d8fd6 url(cover-wide.jpg) center/cover no-repeat}
 :root[data-mode=dark] #home.citymode .cityhost{background:#080b26 url(cover-wide-night.jpg) center/cover no-repeat}
 @media (orientation:portrait){#home.citymode .cityhost{background-image:url(cover-tall.jpg)}:root[data-mode=dark] #home.citymode .cityhost{background-image:url(cover-tall-night.jpg)}}
+
+/* map menu, compact: a slim player strip under the title; Play, the weekly challenge and the list button float at the bottom;
+   the levels panel only slides up after a building is picked */
+#home.citymode .seats{position:absolute;top:calc(68px + env(safe-area-inset-top));left:10px;right:10px;margin:0;padding:6px 10px;border-radius:18px;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;pointer-events:auto}
+#home.citymode .seathead{display:none}
+#home.citymode .seatrow{flex:none;flex-wrap:nowrap;gap:6px}
+#home.citymode .seat{width:auto;flex-direction:row;gap:6px}
+#home.citymode .seat .ring{width:40px;height:40px;border-width:2px}
+#home.citymode .seat .ring .mini{width:36px;height:46px;margin-top:2px}
+#home.citymode .seat input{display:none}
+#home.citymode .seat.add .fine{font-size:12px;line-height:1.15;max-width:58px;text-align:left}
+#home.citymode .seat .rm{top:-6px;right:-6px;width:22px;height:22px;min-height:22px;font-size:13px}
+#home.citymode .pmini{flex:1 1 auto;min-width:0;padding:4px 6px;gap:5px;background:none}
+#home.citymode .pm-top b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home.citymode .pm-meta{display:none}
+#home.citymode.ov .hsheet{inset:0;max-height:none;padding:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
+#home.citymode.ov .hsheet::before{display:none}
+#home.citymode.ov #homeBody{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;pointer-events:none}
+#home.citymode.ov .wcard.open{flex:1 1 100%;order:-1;border-radius:18px}
+#home.citymode.ov .wcard.open .wtxt{max-width:none;flex:1;min-width:0}
+#home.citymode.ov #homeBody>*{pointer-events:auto;margin:0}
+#home.citymode.ov .playcta{width:auto;flex:1 1 0;min-width:0;min-height:56px;padding:6px 16px 6px 6px;gap:10px;border-radius:999px;box-shadow:0 10px 24px rgba(10,8,30,.35)}
+#home.citymode.ov .pbig{width:44px;height:44px}
+#home.citymode.ov .pbig svg{width:22px;height:22px}
+#home.citymode.ov .ptxt{min-width:0}
+#home.citymode.ov .ptxt b{font-size:16px;white-space:nowrap}
+#home.citymode.ov .ptxt span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home.citymode.ov .pickb{display:none}
+#home.citymode.ov .wcard{width:auto;flex:none;padding:6px 12px;gap:8px;border-radius:999px;box-shadow:0 10px 24px rgba(10,8,30,.3);background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#home.citymode.ov .wcard .wtxt{display:none}
+#home.citymode.ov .wcard.open .wtxt{display:flex;max-width:150px}
+#home.citymode.ov .wcard.open .wtxt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home.citymode.ov .clist{flex:none;width:56px;min-height:56px;padding:0;justify-content:center;border-radius:50%;background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:0 10px 24px rgba(10,8,30,.3)}
+#home.citymode.ov .clist span{display:none}
+@media(min-width:900px){
+ #home.citymode .seats{left:16px;right:auto;top:78px;width:400px}
+ #home.citymode.ov .hsheet,#home.citymode.ov .hsheet.up{inset:0;width:auto;max-height:none}
+ #home.citymode.ov #homeBody{left:50%;right:auto;translate:-50% 0;width:min(640px,calc(100% - 40px));bottom:22px}
+ #home.citymode.ov .wcard .wtxt{display:flex}
+ #home.citymode .hmore:not([hidden])~.seats{top:140px}
+}
