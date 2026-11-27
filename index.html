@@ -187,10 +187,12 @@ svg stop{transition:stop-color .6s}
 </style>
 <link rel="stylesheet" href="menu.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="city.css">
 </head>
 <body>
 <div class="wrap">
   <div class="top">
+    <button class="minimap" id="miniBtn" aria-label="City map"></button>
     <h1 data-t="title">The Boardroom</h1>
     <div class="map" id="map" aria-label="Run map"></div>
     <div class="stats">
@@ -260,11 +262,12 @@ svg stop{transition:stop-color .6s}
 </div>
 
 <div class="overlay" id="home">
+  <div class="cityhost" id="cityHost"></div>
   <div class="dialog home">
     <div class="homehead"><h2 data-t="title"></h2><div class="row tight"><button class="ghost ib" id="howBtn"><i data-ico="help"></i><span data-t="howto"></span></button><button class="ghost ib" id="custBtn"><i data-ico="person"></i><span data-t="profile"></span></button><button class="ghost ib" id="hmoreBtn" aria-expanded="false"></button></div></div>
-    <div class="row tight hmore" id="hmoreBox" hidden><button class="ghost ib" id="codeBtn"><i data-ico="flag"></i><span data-t="enterCode"></span></button><button class="ghost ib modeb" id="modeBtn2"></button></div>
-    <section class="seats" id="seats"></section>
-    <div id="homeBody"></div>
+    <div class="row tight hmore" id="hmoreBox" hidden><button class="ghost ib" id="codeBtn"><i data-ico="flag"></i><span data-t="enterCode"></span></button><button class="ghost ib modeb" id="modeBtn2"></button><button class="ghost ib" id="viewBtn"></button><button class="ghost ib" id="flyBtn" aria-pressed="true"></button></div>
+    <div class="hsheet" id="hsheet"><section class="seats" id="seats"></section>
+    <div id="homeBody"></div></div>
   </div>
 </div>
 <div class="overlay" id="rules" hidden>
@@ -941,6 +944,7 @@ e1:{title:'Der Pitch',intro:'Sie und Ihre Mitgründerin Maya haben eine Bestells
 ['Letzte Frage: Warum sind Sie beide das richtige Team dafür?','Was sagen Sie?',['Gründer-Markt-Fit zeigen','„Maya hat acht Jahre lang Cafés geführt; ich habe das Bestellsystem für ihre Kette gebaut.“','Investoren setzen auf Teams mit einem echten Wissensvorsprung beim Problem.'],['Von Leidenschaft sprechen','„Wir arbeiten härter als alle anderen.“','Einsatz zählt, aber das sagt jeder Gründer. Konkrete Erfahrung überzeugt.'],['Einen berühmten Berater nennen','„Ein bekannter Koch berät uns.“','Geliehene Glaubwürdigkeit ohne echtes Engagement durchschaut man schnell.']]]}}};
 </script>
 <script src="levels.js"></script>
+<script src="city.js"></script>
 <script>{
 /* ================= data ================= */
 const C=[
@@ -1051,7 +1055,7 @@ const sh=(hex,p)=>{const n=parseInt(hex.slice(1),16);const f=c=>Math.max(0,Math.
 const lum=hex=>{const n=parseInt(hex.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
 const S={ui:null,xp:0,streak:null,badges:[],wkDone:'',lastAw:null,gid:0,wk:false,resetArm:false,subj:null,prof:null,mp:null,vs:null,seed:0,orders:[[0,1,2]],mode:'solo',setup:null,runs:{},endKind:'',pending:null,cmpR:null,deck:[],i:0,bank:1e6,unit:4e4,stake:0,v:'',r:0,phase:'idle',busy:false,show:{bank:1e6,stake:0},fb:null,last:null,tok:0,lv:null,rec:[],sc:null,order:[],start:1e6,
  av:{...DEF_AV},prog:{},life:{p:Array.from({length:7},()=>[0,0]),t:[0,0],c:{}},theme:-1,mentor:false,set:'board',main:null};
-function store(){try{localStorage.setItem('boardroom.v5',JSON.stringify({lang,av:S.av,prog:S.prog,life:S.life,theme:S.theme,mentor:S.mentor,mode:S.setup&&S.setup.length>1?'mp':'solo',setup:S.setup,runs:S.runs,prof:S.prof,xp:S.xp,streak:S.streak,badges:S.badges,wkDone:S.wkDone,ui:S.ui}))}catch(e){}}
+function store(){try{localStorage.setItem('boardroom.v5',JSON.stringify({lang,av:S.av,prog:S.prog,life:S.life,theme:S.theme,mentor:S.mentor,mode:S.setup&&S.setup.length>1?'mp':'solo',setup:S.setup,runs:S.runs,prof:S.prof,xp:S.xp,streak:S.streak,badges:S.badges,wkDone:S.wkDone,ui:S.ui,fly:S.fly!==false,lv2:!!S.listView}))}catch(e){}}
 function load(){try{const d5=JSON.parse(localStorage.getItem('boardroom.v5')||'null'),d4=JSON.parse(localStorage.getItem('boardroom.v4')||'null'),d=d5||d4;
   if(d){if(UI[d.lang])lang=d.lang;if(d.prog)S.prog=d.prog;if(d.life&&d.life.p)S.life=d.life}
   if(d5){if(d5.av)S.av={...DEF_AV,...d5.av};if(typeof d5.theme==='number')S.theme=d5.theme;S.mentor=!!d5.mentor;if(d5.mode==='mp')S.mode='mp';if(Array.isArray(d5.setup))S.setup=d5.setup;if(d5.runs)S.runs=d5.runs;if(d5.prof)S.prof=d5.prof;S.xp=d5.xp||0;S.streak=d5.streak||null;S.badges=d5.badges||[];S.wkDone=d5.wkDone||'';S.ui=d5.ui||null;if(d5.mode!=='mp'&&Array.isArray(S.setup))S.setup=S.setup.slice(0,1)}
@@ -1452,11 +1456,13 @@ function renderHomeOld(){
       :`<div class="tile soon"><span class="tl">${esc(L.soon)}</span></div>`;
     return `<section class="subj"><h3>${esc(L[key])} <span class="fine">${esc(si?fill(L.buildsOn||'{x}',{x:L[SUBJ[si-1][1]]}):(L.startHere||''))}</span></h3><div class="tiles">${tiles}</div></section>`}).join('');
 }
-function openHome(){S.tok++;S.busy=false;$('end').hidden=true;$('pass').hidden=true;S.subj=S.lv?S.lv.sub:S.subj;renderHome();$('home').hidden=false;$('home').querySelector('.dialog').scrollTop=0}
+function openHome(){S.tok++;S.busy=false;$('end').hidden=true;$('pass').hidden=true;S.subj=S.lv?S.lv.sub:S.subj;renderHome();$('home').hidden=false;$('home').querySelector('.dialog').scrollTop=0;$('hsheet').scrollTop=0;if(self.City)City.refresh()}
 function start(id,opt={}){
   const lv=LEVELS.find(l=>l.id===id);if(!lv||((!unlocked(lv)||proLock(lv))&&!opt.vs))return;
+  if(self.City&&City.flying&&!opt.flown)return;
+  if(!opt.flown&&S.fly!==false&&self.City&&City.ok&&(!$('home').hidden||!S.lv||S.lv.id!==id)){const seed=opt.seed??Math.floor(Math.random()*1e6);flyInto(lv,seed,()=>start(id,{...opt,seed,flown:true}));return}
   Object.assign(S,{lv,i:0,bank:1e6,start:1e6,stake:0,busy:false,rec:[],sc:null,deck:[],unit:4e4,show:{bank:1e6,stake:0},main:null,mp:opt.mp||null,vs:opt.vs||null,seed:opt.seed??Math.floor(Math.random()*1e6),endKind:'',wk:!!opt.weekly,gid:Math.random()});S.orders=seededOrders(S.seed,8);
-  $('home').hidden=true;$('end').hidden=true;$('bubble').classList.remove('show');
+  $('home').hidden=true;$('end').hidden=true;$('bubble').classList.remove('show');setMini(lv);
   if(lv.scen)S.sc=scen(lv.scen);else S.deck=lv.deck.map((x,j)=>cvar(x,S.seed,j));
   if(S.mp){showPass();return}
   if(lv.scen)startScen();else meeting()
@@ -1552,7 +1558,7 @@ function showCompare(r){const lv=r.lv,run=S.runs&&S.runs[lv.id+':'+r.seed];if(!r
 /* ================= v8: main menu (icon grid + table seats), profile, currency ================= */
 const ICO={wallet:'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M16 11h5v4h-5a2 2 0 0 1 0-4z M6 6l9-3 1 3',chart:'M3 20h18 M5 16l4-5 4 3 6-8 M15 6h4v4',talk:'M4 5h11v8H8l-4 3z M15 9h5v8l-3-2h-6v-2',rocket:'M12 3c4 2 6 6 5 11l-3 3h-4l-3-3c-1-5 1-9 5-11z M10 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M9 17l-2 4 M15 17l2 4',target:'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0',globe:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',person:'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4 21c1-4 4-6 8-6s7 2 8 6',plus:'M12 5v14 M5 12h14',flag:'M5 21V4h11l-2 4 2 4H5',help:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14 M12 17h.01',pulse:'M3 12h4l3-8 4 16 3-8h4',compass:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M15.5 8.5l-2 5-5 2 2-5z',back:'M15 6l-6 6 6 6'};
 const ico=(k,s=24)=>`<svg width='${s}' height='${s}' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='${ICO[k]}'/></svg>`;
-const SMETA={pf:['wallet','#0d9488'],inv:['chart','#2563eb'],neg:['talk','#ea580c'],ent:['rocket','#9333ea'],str:['target','#db2777'],eco:['globe','#0284c7']};
+const SMETA={pf:['wallet','#d99a1e'],inv:['chart','#0f9f8f'],neg:['talk','#ef6a55'],ent:['rocket','#8b5cf6'],str:['target','#f08a24'],eco:['globe','#2f9e5b']};
 const REGCUR=['CHF','EUR','GBP','USD','USD'];
 const prof=()=>{if(!S.prof)S.prof={role:'',region:'',cur:'',lvl:'1',goals:[]};if(!Array.isArray(S.prof.goals))S.prof.goals=[];return S.prof};
 const CUR=()=>(S.prof&&S.prof.cur)||'USD';
@@ -1565,9 +1571,9 @@ function renderSeats(){const ps=mpSetup(),n=ps.length;
   $('seats').innerHTML=`<div class='seathead'><h3>${esc(L.tableQ)}</h3><span class='fine'>${esc(n>1?fill(L.seatsMp,{n}):L.seatsSolo)}</span></div><div class='seatrow'>`+
    ps.map((p,j)=>`<div class='seat'><button class='ring' data-look='${j}' aria-label='${esc(j?L.newLook:L.editLook)}'>${mini(j?p.av:S.av,j,'st'+j)}</button><input data-pi='${j}' maxlength='14' value='${esc(j?p.name||'':S.av.name)}' placeholder='${esc(j?fill(L.pN,{n:j+1}):L.you)}' aria-label='${esc(fill(L.pN,{n:j+1}))}'>${j?`<button class='rm' data-rm='${j}' aria-label='${esc(L.removeP)}'>×</button>`:''}</div>`).join('')+
    (n<4?`<div class='seat add'><button class='ring' id='addP' aria-label='${esc(L.addP)}'>${ico('plus',26)}</button><span class='fine'>${esc(L.addP)}</span></div>`:'')+`</div>`+pmini()}
-function renderHome(){renderSeats();const box=$('homeBody');
+function renderHome(){renderSeats();const box=$('homeBody');if(cityHome(box))return;
   if(S.subj&&SUBJ.some(s=>s[0]===S.subj)){const si=SUBJ.findIndex(s=>s[0]===S.subj),sid=SUBJ.at(si)[0],key=SUBJ.at(si)[1],m=SMETA[sid],lv=LEVELS.filter(l=>l.sub===sid);
-    box.innerHTML=`<button class='ghost back' id='subBack'>${ico('back',20)}<span>${esc(L.allSubjects)}</span></button><div class='subhead' style='--sc:${m[1]}'><span class='sico'>${aico(sid,34)}</span><div><h3>${esc(L[key])}</h3><span class='fine'>${esc(si?fill(L.buildsOn||'{x}',{x:L[SUBJ.at(si-1)[1]]}):(L.startHere||''))}</span></div></div><div class='tiles'>`+
+    box.innerHTML=`<button class='ghost back' id='subBack'>${ico('back',20)}<span>${esc(cityOn()?L.cCity:L.allSubjects)}</span></button><div class='subhead' style='--sc:${m[1]}'><span class='sico'>${aico(sid,34)}</span><div><h3>${esc(L[key])}</h3><span class='fine'>${esc(si?fill(L.buildsOn||'{x}',{x:L[SUBJ.at(si-1)[1]]}):(L.startHere||''))}</span></div></div><div class='tiles'>`+
      (lv.length?lv.map((l,j)=>{const ok=unlocked(l),pl=proLock(l),st=S.prog[l.id]||0,prevL=lv.at(j-1);
        return `<button class='tile' data-lv='${l.id}' ${ok&&!pl?'':'disabled'}><span class='tl'>${esc(lvName(l))}</span><span class='td'>${esc(pl?L.proOnly:ok?lvT(l.id)[1]:fill(L.unlockAfter,{x:lvName(prevL)}))}</span><span class='tm'>${ok&&!pl?starHtml(st):esc(pl?L.pro:L.locked)} · ${esc(fill(L.mins,{n:l.min}))}</span></button>`}).join('')
      :`<div class='tile soon'><span class='tl'>${esc(L.soon)}</span></div>`)+`</div>`;return}
@@ -1634,7 +1640,7 @@ const curMode=()=>S.ui||(matchMedia('(prefers-color-scheme: light)').matches?'li
 function applyUi(){const m=curMode(),to=m==='dark'?'light':'dark',lab=to==='light'?L.modeLight:L.modeDark;
   document.documentElement.dataset.mode=m;const tc=document.getElementById('themeColor');if(tc)tc.content=m==='dark'?'#140b2a':'#f7f2e8';
   for(const id of ['modeBtn','modeBtn2']){const b=document.getElementById(id);if(b){b.innerHTML=ico(to==='light'?'sun':'moon',20)+`<span>${esc(lab)}</span>`;b.setAttribute('aria-label',lab)}}
-  for(const id of ['moreBtn','hmoreBtn']){const mb=document.getElementById(id);if(mb){mb.innerHTML=ico('sliders',20);mb.setAttribute('aria-label',L.settings);mb.title=L.settings}}}
+  for(const id of ['moreBtn','hmoreBtn']){const mb=document.getElementById(id);if(mb){mb.innerHTML=ico('sliders',20);mb.setAttribute('aria-label',L.settings);mb.title=L.settings}}if(self.City)City.set({dark:m==='dark'})}
 function pmini(){const xp=S.xp||0,n=lvlOf(xp),a=xpAt(n),b=xpAt(n+1),pct=Math.round((xp-a)/(b-a)*100),sk=S.streak&&(S.streak.last===dayKey(0)||S.streak.last===dayKey(-1))?S.streak.n:0,bc=(S.badges||[]).length;
   return `<button class='pmini' id='trophyBtn' aria-label='${esc(L.trophyT)}'><span class='pm-top'>${ico('trophy',18)}<b>${esc(fill(L.lvlN,{n}))} · ${esc(rankName(n))}</b></span><span class='xpbar'><i style='width:${pct}%'></i></span><span class='pm-meta'><span>${esc(fill(L.xpTo,{a:xp,b}))}</span><span title='${esc(sk?fill(L.streakN,{n:sk}):L.streak0)}'>${ico('flame',16)}${sk}</span><span title='${esc(fill(L.badgesN,{a:bc,b:BADGES.length}))}'>${ico('star',16)}${bc}/${BADGES.length}</span></span></button>`}
 function nextLevel(){for(const [sid] of SUBJ)for(const l of LEVELS.filter(l=>l.sub===sid))if(unlocked(l)&&!proLock(l)&&!((S.prog[l.id]||0)>0))return l;return weeklyLevel()}
@@ -1751,7 +1757,39 @@ $('codeChk').addEventListener('click',checkCode);
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkCode()}});
 $('codeMsg').addEventListener('click',e=>{const r=S.pending;if(!r)return;if(e.target.id==='codeGo'){$('codeDlg').hidden=true;start(r.lv.id,{seed:r.seed,vs:{name:r.name,rec:r.rec,bank:r.bank}})}else if(e.target.id==='codeCmp')showCompare(r)});
 
-load();$('langSel').value=lang;applyLang();setMentor(S.mentor);renderHome();
+/* ================= City of Deals (stage 1): city map, flyovers, mini-map ================= */
+Object.assign(ICO,{list:'M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01',map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14',plane:'M3 13l18-7-6 15-3-6z M12 15l3-3',house:'M3 11l9-7 9 7 M5 9.5V20h14V9.5 M10 20v-6h4v6'});
+try{const d=JSON.parse(localStorage.getItem('boardroom.v5')||'{}');S.fly=d.fly!==false;S.listView=!!d.lv2}catch(e){S.fly=true;S.listView=false}
+const cityOn=()=>!S.listView&&!!self.City&&City.ok!==false;
+const wideHome=()=>innerWidth>=900;
+const cityApi={onPick(sid){S.subj=sid;renderHome();$('hsheet').scrollTop=0;if(!wideHome())$('hsheet').classList.add('up')},
+  onFail(){renderHome()},
+  insets(){const sh=$('hsheet').getBoundingClientRect(),hd=$('home').querySelector('.homehead').getBoundingClientRect();return wideHome()?{left:Math.max(0,sh.right),bottom:0,top:0}:{left:0,bottom:Math.max(0,innerHeight-sh.top),top:hd.bottom}}};
+function journeyTiles(){return [['prof','person','#c9a36a',L.jProfT,L.jProfD,true],['health','pulse','#34b3a0',L.jHealthT,L.jHealthD,false],['career','compass','#7fa6ff',L.jCareerT,L.jCareerD,false]].map(([id,ic,c,t,d,on])=>
+  `<button class='stile' data-j='${id}' style='--sc:${c}' ${on?'':'disabled'}><span class='sico'>${ico(ic,34)}</span><span class='sname'>${esc(t)}</span><span class='fine'>${esc(d)}</span>${on?'':`<span class='fine soonb'>${esc(L.soon)}</span>`}</button>`).join('')}
+function cityItems(){const nx=nextLevel();return SUBJ.map(([sid,key])=>{const lv=LEVELS.filter(l=>l.sub===sid),done=lv.filter(l=>(S.prog[l.id]||0)>0).length;
+   return {sid,name:esc(L[key]),meta:esc(fill(L.lvCount,{a:done,n:lv.length})),icon:aico(sid,20),next:!!nx&&nx.sub===sid&&!((S.prog[nx.id]||0)>0),nextTx:esc(L.cNext),aria:esc(L[key]+', '+City.name(sid,lang))}})
+  .concat([{sid:'home',name:esc(L.trackJourney),meta:esc(City.name('home',lang)),icon:ico('house',20),next:false,aria:esc(L.trackJourney+', '+City.name('home',lang))}])}
+function updViewBtns(){const v=$('viewBtn'),f=$('flyBtn');if(!v)return;v.hidden=!self.City||City.ok===false;const on=cityOn();
+  v.innerHTML=ico(on?'list':'map',20)+`<span>${esc(on?L.cList:L.cMap)}</span>`;
+  f.innerHTML=ico('plane',20)+`<span>${esc(L.cFly)}: ${esc(S.fly!==false?L.cOn:L.cOff)}</span>`;f.setAttribute('aria-pressed',S.fly!==false);f.hidden=v.hidden}
+function cityHome(box){const on=cityOn();$('home').classList.toggle('citymode',on);updViewBtns();for(const [id,k] of [['howBtn','howto'],['custBtn','profile'],['hmoreBtn','settings']]){const b=$(id);if(b){b.setAttribute('aria-label',L[k]);b.title=L[k]}}if(!on)return false;
+  City.mount($('cityHost'),cityApi);City.set({lang,dark:curMode()==='dark',items:cityItems()});const sid=S.subj;
+  if(sid==='home'){City.focus('home');box.innerHTML=`<button class='ghost back' id='subBack'>${ico('back',20)}<span>${esc(L.cCity)}</span></button><div class='subhead' style='--sc:${'#c98b5a'}'><span class='sico'>${ico('house',34)}</span><div><h3>${esc(L.trackJourney)}</h3><span class='fine'>${esc(City.name('home',lang))}</span></div></div><div class='stiles'>${journeyTiles()}</div>`;return true}
+  if(sid&&SUBJ.some(s=>s[0]===sid)){City.focus(sid);return false}
+  City.focus(null);$('hsheet').classList.remove('up');
+  box.innerHTML=playCta().replace(esc(L.pickBelow),esc(L.pickMap))+weeklyCard()+`<div class='cmaprow'><button class='ghost ib' id='listBtn'>${ico('list',20)}<span>${esc(L.cList)}</span></button><span class='fine'>${esc(L.cHint)}</span></div>`;return true}
+function flyInto(lv,seed,go){const sk=SUBJ.find(x=>x[0]===lv.sub)[1];
+  City.fly({lv,seed,dark:curMode()==='dark',kicker:esc(L.cMission+' · '+L[sk]),title:esc(lvName(lv)),place:esc(City.name(City.spotFor(lv),lang)),skip:esc(L.cSkip)},go)}
+function setMini(lv){const b=$('miniBtn');if(!b||!self.City)return;const sp=City.spotFor(lv);b.innerHTML=City.miniSvg(sp);b.style.setProperty('--pc',(SMETA[lv.sub]||['','#fff'])[1]);b.setAttribute('aria-label',L.cCity+': '+City.name(sp,lang));b.dataset.spot=sp}
+document.addEventListener('click',e=>{const t=e.target.closest('#listBtn,#viewBtn,#flyBtn,#miniBtn');if(!t)return;
+  if(t.id==='flyBtn'){S.fly=!(S.fly!==false);store();updViewBtns();return}
+  if(t.id==='miniBtn'){const p=$('pop');$('popT').textContent=L.cHere;$('popX').textContent=City.name(t.dataset.spot||'eco',lang);p.hidden=false;const b=t.getBoundingClientRect(),w=Math.min(260,innerWidth-24);p.style.width=w+'px';p.style.left=Math.min(Math.max(12,b.left),innerWidth-w-12)+'px';p.style.top=(b.bottom+8)+'px';S.popFrom=null;return}
+  S.listView=!S.listView;if(!S.listView)S.subj=null;store();renderHome();$('home').querySelector('.dialog').scrollTop=0});
+new ResizeObserver(()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()}).observe($('hsheet'));
+addEventListener('resize',()=>{if(self.City&&cityOn()&&!$('home').hidden)City.refresh()});
+
+load();try{const d=JSON.parse(localStorage.getItem('boardroom.v5')||'{}');S.fly=d.fly!==false;S.listView=!!d.lv2}catch(e){}$('langSel').value=lang;applyLang();setMentor(S.mentor);renderHome();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
