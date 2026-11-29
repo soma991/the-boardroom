@@ -63,3 +63,10 @@
 
 #trophyBody h3{margin:22px 0 10px}
 #trophyBody .focus{margin-bottom:4px}
+/* v18 My story (profile) */
+.mybox{margin:18px 0 8px;padding:14px 14px 4px;border-radius:16px;background:var(--panel2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sub) 18%,transparent)}
+.mybox h3{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.mybox .namein{background:var(--panel)}
+.myrow{display:flex;align-items:center;gap:8px}.myrow .namein{flex:1 1 auto;min-width:0}
+.mycur{font-weight:700;color:var(--sub);font-size:14px;min-width:34px}
+.mybox .opt{background:var(--panel)}

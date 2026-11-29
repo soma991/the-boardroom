@@ -120,3 +120,48 @@
  #home.citymode.ov .wcard .wtxt{display:flex}
  #home.citymode .hmore:not([hidden])~.seats{top:140px}
 }
+/* v18 Drive there: HUD over the chase camera */
+.cdrv{cursor:default;touch-action:none;user-select:none;-webkit-user-select:none}
+.cdrv::before,.cdrv::after{height:0}
+.cdrv.titled::before,.cdrv.titled::after{height:4vh}
+.cdrv.arrived{cursor:pointer}
+.cdtop{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;transition:opacity .3s}
+.cdtop>*{pointer-events:auto}
+.cdnav{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;background:rgba(14,16,30,.78);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.3);min-width:0;flex:0 1 auto}
+.cdar{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pc);flex:none}
+.cdnav b{display:block;font:800 18px/1.15 Manrope,sans-serif}
+.cdnav small{display:block;font:500 12px Inter,sans-serif;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdstat{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cdstat>span{font:800 17px Manrope,sans-serif;color:#fff;background:rgba(14,16,30,.72);padding:5px 11px;border-radius:12px;font-variant-numeric:tabular-nums}
+.cdcoin{display:flex;align-items:center;gap:6px}
+.cdcoin i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe48a,#e0a21c);box-shadow:0 0 0 2px #b47a10 inset}
+.cdrv.coin .cdcoin{animation:cdpop .35s ease}
+@keyframes cdpop{40%{transform:scale(1.25)}}
+.cdrv.bump .cdtop{animation:cdshake .35s ease}
+@keyframes cdshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.cdskip{flex:none;font:600 13px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.45);border:0;border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.cdpad{position:absolute;z-index:3;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:12px;padding:0 12px;transition:opacity .3s}
+.cdpad button{border:0;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cdl,.cdr{width:76px;height:76px;border-radius:50%;background:rgba(14,16,30,.62);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3);flex:none}
+.cdl svg,.cdr svg{width:34px;height:34px}
+.cdgo{flex:1 1 auto;max-width:200px;height:64px;border-radius:32px;background:var(--pc);font:800 15px/1.15 Manrope,sans-serif;padding:0 14px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.cdrv.gas .cdgo{filter:brightness(1.15);transform:scale(.97)}
+.cdrv.turnl .cdl,.cdrv.turnr .cdr{animation:cdpulse 1s ease infinite;background:color-mix(in srgb,var(--pc) 75%,#000)}
+.cdrv.ql .cdl,.cdrv.qr .cdr{background:var(--pc);animation:none;box-shadow:0 0 0 4px #fff}
+@keyframes cdpulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--pc) 40%,transparent)}}
+.cdkeys{position:absolute;z-index:3;left:50%;bottom:22px;translate:-50% 0;font:600 13px Inter,sans-serif;color:#fff;background:rgba(14,16,30,.66);padding:9px 16px;border-radius:999px;white-space:nowrap;transition:opacity .3s}
+.cdrv.arrived .cdtop,.cdrv.arrived .cdpad,.cdrv.arrived .cdkeys{opacity:0;pointer-events:none}
+.cdres{display:flex;flex-wrap:wrap;gap:6px}
+.cdres:empty{display:none}
+.cdres span{font:700 14px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
+.cdres .cdnew{background:var(--pc)}
+.cdgoin{font:600 13px Inter,sans-serif;color:#fff;opacity:.85;margin-top:4px}
+@media(min-width:700px){.cdtop{left:20px;right:20px;top:20px}.cdnav b{font-size:20px}}
+/* trip chooser in a building's level list */
+.tripsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.tripsel>span{font:600 13px Inter,sans-serif;color:var(--sub);margin-right:2px}
+.tripsel .opt{display:inline-flex;align-items:center;gap:6px}
+.cdnav{max-width:calc(100% - 170px)}
+@media(min-width:700px){.cdnav{max-width:420px}}
+.cdskip{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:560px){.cdskip span{display:none}.cdskip{padding:0;width:44px;height:44px;justify-content:center}.cdnav{max-width:calc(100% - 150px)}}

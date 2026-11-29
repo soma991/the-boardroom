@@ -16,6 +16,14 @@ fr:{cMission:'Mission',cSkip:'Touchez pour passer',cFly:'Survol d’introduction
  bn:{pf:'Résidence des Érables',inv:'Tour Meridian',neg:'Le dépôt de fourgons',hr:'Bureaux Northgate',ent:'La Fonderie',str:'Rue du Marché',eco:'La Banque centrale',home:'Chez vous',top:'Tour Meridian, étages supérieurs'}},
 de:{cMission:'Mission',cSkip:'Tippen zum Überspringen',cFly:'Anflug zu Beginn',cOn:'An',cOff:'Aus',cList:'Als Liste zeigen',cMap:'Stadtplan zeigen',pickMap:'Oder tippen Sie auf ein Gebäude im Stadtplan. Jedes Thema baut auf dem vorherigen auf.',cHere:'Sie sind hier',cCity:'Stadtplan',cLoad:'Die Stadt wird gebaut …',cNext:'Als Nächstes',cHint:'Ziehen zum Bewegen, mit zwei Fingern oder dem Mausrad zoomen.',
  bn:{pf:'Ahornhof',inv:'Meridian Tower',neg:'Das Transporterdepot',hr:'Bürohaus Northgate',ent:'Die Gießerei',str:'Marktstraße',eco:'Die Zentralbank',home:'Ihr Zuhause',top:'Meridian Tower, obere Etagen'}}};
+/* v18 "Drive there": words for the drive mode (all five languages) */
+const DS={
+en:{dTrip:'Getting there',dFly:'Fly in',dDrive:'Drive',dOff:'Skip',dStraight:'Straight on',dLeft:'Turn left',dRight:'Turn right',dU:'Make a U-turn',dArrive:'Park in the glowing circle',dTo:'To {p}',dHold:'Hold to go faster',dKeys:'Arrow keys or WASD to drive · Esc to skip',dSkip:'Skip',dParked:'Parked in {t}',dBest:'Best {t}',dNew:'New best time!',dCoins:'{n} coins',dIn:'Tap to go in',dInK:'Press Enter or click to go in',dL:'Left',dR:'Right',xpDrive:'Coins on the drive'},
+pt:{dTrip:'Como chegar',dFly:'Voando',dDrive:'Dirigindo',dOff:'Pular',dStraight:'Siga em frente',dLeft:'Vire à esquerda',dRight:'Vire à direita',dU:'Faça o retorno',dArrive:'Estacione no círculo brilhante',dTo:'Para {p}',dHold:'Segure para acelerar',dKeys:'Setas ou WASD para dirigir · Esc para pular',dSkip:'Pular',dParked:'Estacionado em {t}',dBest:'Recorde {t}',dNew:'Novo recorde!',dCoins:'{n} moedas',dIn:'Toque para entrar',dInK:'Pressione Enter ou clique para entrar',dL:'Esquerda',dR:'Direita',xpDrive:'Moedas no caminho'},
+es:{dTrip:'Cómo llegar',dFly:'Volando',dDrive:'En coche',dOff:'Directo',dStraight:'Siga recto',dLeft:'Gire a la izquierda',dRight:'Gire a la derecha',dU:'Dé la vuelta',dArrive:'Aparque en el círculo luminoso',dTo:'Hacia {p}',dHold:'Mantenga pulsado para acelerar',dKeys:'Flechas o WASD para conducir · Esc para saltar',dSkip:'Saltar',dParked:'Aparcado en {t}',dBest:'Récord {t}',dNew:'¡Nuevo récord!',dCoins:'{n} monedas',dIn:'Toque para entrar',dInK:'Pulse Intro o haga clic para entrar',dL:'Izquierda',dR:'Derecha',xpDrive:'Monedas del trayecto'},
+fr:{dTrip:'Pour y aller',dFly:'En survol',dDrive:'En voiture',dOff:'Direct',dStraight:'Tout droit',dLeft:'Tournez à gauche',dRight:'Tournez à droite',dU:'Faites demi-tour',dArrive:'Garez-vous dans le cercle lumineux',dTo:'Vers {p}',dHold:'Maintenez pour accélérer',dKeys:'Flèches ou WASD pour conduire · Échap pour passer',dSkip:'Passer',dParked:'Garé en {t}',dBest:'Record {t}',dNew:'Nouveau record !',dCoins:'{n} pièces',dIn:'Touchez pour entrer',dInK:'Appuyez sur Entrée ou cliquez pour entrer',dL:'Gauche',dR:'Droite',xpDrive:'Pièces du trajet'},
+de:{dTrip:'Anfahrt',dFly:'Anflug',dDrive:'Mit dem Auto',dOff:'Direkt',dStraight:'Geradeaus',dLeft:'Links abbiegen',dRight:'Rechts abbiegen',dU:'Bitte wenden',dArrive:'Im leuchtenden Kreis parken',dTo:'Ziel: {p}',dHold:'Gedrückt halten für mehr Tempo',dKeys:'Pfeiltasten oder WASD zum Fahren · Esc zum Überspringen',dSkip:'Überspringen',dParked:'Geparkt in {t}',dBest:'Bestzeit {t}',dNew:'Neue Bestzeit!',dCoins:'{n} Münzen',dIn:'Tippen zum Hineingehen',dInK:'Enter drücken oder klicken zum Hineingehen',dL:'Links',dR:'Rechts',xpDrive:'Münzen der Fahrt'}};
+for(const k in DS)Object.assign(CS[k],DS[k]);
 try{for(const k in CS)if(typeof UI!=='undefined'&&UI[k])Object.assign(UI[k],CS[k])}catch(e){}
 
 /* ---------- the city plan (shared by the 3D map and the mini-map) ---------- */
@@ -251,7 +259,7 @@ const shown=()=>!!(C.host&&C.host.isConnected&&C.host.getClientRects().length);
 function kick(){if(!raf)raf=requestAnimationFrame(frame)}
 let last=0;
 function frame(now){raf=0;if(!renderer)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-  if(C.flying){flyStep(now,dt);renderer.render(scene,cam);raf=requestAnimationFrame(frame);return}
+  if(C.flying){if(C.driving)driveStep(now,dt);else flyStep(now,dt);renderer.render(scene,cam);raf=requestAnimationFrame(frame);return}
   if(!shown()){last=0;return}
   if(view.tw){const {a,b,t0,d}=view.tw,k=Math.min(1,(now-t0)/d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;view.tx=a.tx+(b.tx-a.tx)*e;view.tz=a.tz+(b.tz-a.tz)*e;view.r=a.r+(b.r-a.r)*e;if(k>=1)view.tw=null;dirty=true}
   if(dirty){place(view.tx,view.tz,view.r);renderer.render(scene,cam);placePins();dirty=false}
@@ -312,6 +320,147 @@ function flyTo(o,done){ // o: {lv, seed, title, kicker, dark}
   el.addEventListener('click',()=>{if(!fly)return;if(!fly.titled||performance.now()-fly.t0<fly.d){fly.t0=performance.now()-fly.d;showTitle();clearTimeout(fly.hold);fly.ending=true;fly.hold=setTimeout(endFly,850)}else endFly()});
   last=0;kick()}
 
+/* ---------- v18 "Drive there": drive your car from building to building ----------
+   Phones (touch): guided driving. The car follows the road; hold to go faster, swipe or tap ◀ ▶ to change lane,
+   and ◀ ▶ near a junction to turn. Without a turn the car goes straight on and the route is planned again.
+   Desktop: free driving with the arrow keys or WASD. No people, no crashes: bumping slows you down. */
+const ZR=[-54,-36,-18,0,18,36,54],NI=ROADS.length,NJ=ZR.length,DV=[[1,0],[0,1],[-1,0],[0,-1]];
+const nearV=(a,v)=>a.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b);
+function onRoad(x,z,m=1.6){return (Math.abs(x-nearV(ROADS,x))<=m&&Math.abs(z)<=61)||(Math.abs(z-nearV(ZR,z))<=m&&Math.abs(x)<=64)}
+function parkAt(spot){const sp=spot==='top'?'inv':spot,E=END[spot]||END.eco,[bx,bz]=LM[sp]||LM.eco;if(ROADS.includes(bx))return {x:bx,z:bz,ax:'z'};
+  const a=E[3]*Math.PI/180,s=Math.sin(a),c=Math.cos(a);return Math.abs(c)>=Math.abs(s)?{x:bx,z:bz+(c<0?-9:9),ax:'x'}:{x:bx+(s<0?-9:9),z:bz,ax:'z'}}
+function edgeOf(p){if(p.ax==='x'){const j=ZR.indexOf(p.z);let i=0;while(i<NI-2&&ROADS[i+1]<=p.x)i++;return [[i,j],[i+1,j]]}const i=ROADS.indexOf(p.x);let j=0;while(j<NJ-2&&ZR[j+1]<=p.z)j++;return [[i,j],[i,j+1]]}
+const nxy=n=>[ROADS[n[0]],ZR[n[1]]],nbr=(n,d)=>{const a=n[0]+DV[d][0],b=n[1]+DV[d][1];return a>=0&&a<NI&&b>=0&&b<NJ?[a,b]:null},same=(a,b)=>a&&b&&a[0]===b[0]&&a[1]===b[1];
+const dirTo=(a,b)=>DV.findIndex(v=>v[0]===Math.sign(b[0]-a[0])&&v[1]===Math.sign(b[1]-a[1]));
+// shortest way from node n (arriving with heading h) to the parking point T; turning costs a little, a U-turn a lot
+function plan(n,h,T){const E=edgeOf(T),K=(i,j,d)=>(i*NJ+j)*4+d,N=NI*NJ*4,dist=new Float64Array(N).fill(1e9),prev=new Int32Array(N).fill(-1),done=new Uint8Array(N);
+  let best=1e9,bestK=-1,bestD=-1;const k0=K(n[0],n[1],h);dist[k0]=0;
+  for(;;){let k=-1,m=1e9;for(let q=0;q<N;q++)if(!done[q]&&dist[q]<m){m=dist[q];k=q}if(k<0||m>=best)break;done[k]=1;
+    const d0=k%4,j=Math.floor(k/4)%NJ,i=Math.floor(k/4/NJ),at=[i,j],[ax,az]=nxy(at);
+    for(let d=0;d<4;d++){const b=nbr(at,d);if(!b)continue;const pen=d===d0?0:d===(d0+2)%4?40:3;
+      if((same(at,E[0])&&same(b,E[1]))||(same(at,E[1])&&same(b,E[0]))){const c=m+pen+Math.abs(ax-T.x)+Math.abs(az-T.z);if(c<best){best=c;bestK=k;bestD=d}continue}
+      const kk=K(b[0],b[1],d),c=m+pen+18;if(c<dist[kk]){dist[kk]=c;prev[kk]=k}}}
+  if(bestK<0)return null;const path=[];let k=bestK,first=bestD;
+  while(k>=0){const j=Math.floor(k/4)%NJ,i=Math.floor(k/4/NJ);path.unshift([i,j]);const p=prev[k];if(p<0)break;if(p===k0)first=k%4;k=p}
+  return {d:first,cost:best,path}}
+
+let drv=null;
+const fmtT=t=>{const s=t.toFixed(1),[a,b]=s.split('.'),m=Math.floor(a/60),sec=String(a%60).padStart(2,'0');return m+':'+sec+(C.lang==='en'?'.':',')+b};
+const ARW={s:'M12 20V5 M6 11l6-6 6 6',l:'M18 20v-6a5 5 0 0 0-5-5H5 M10 4L5 9l5 5',r:'M6 20v-6a5 5 0 0 1 5-5h8 M14 4l5 5-5 5',u:'M8 20V9a4 4 0 0 1 8 0v4 M12 10l4 4 4-4',p:'M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z M10 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0'};
+const svgA=k=>`<svg viewBox='0 0 24 24' width='30' height='30' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='${ARW[k]}'/></svg>`;
+function makeCar(col){const g=new T.Group(),nt=C.dark?{r:.45,e:col,ei:.35}:{r:.45};box(g,1.9,.75,3.8,col,0,.35,0,nt);box(g,1.6,.62,1.9,'#25324a',0,1.1,-.25,{r:.25,m:.3});box(g,1.66,.1,2.0,col,0,1.72,-.25,nt);
+  for(const [x,z] of [[-.95,1.25],[.95,1.25],[-.95,-1.25],[.95,-1.25]]){const w=new T.Mesh(new T.CylinderGeometry(.42,.42,.36,10),mat('#20242c'));w.rotation.z=Math.PI/2;w.position.set(x,.42,z);g.add(w)}
+  for(const x of [-.6,.6]){const l=box(g,.36,.18,.06,'#fff6d8',x,.62,1.92);l.material=new T.MeshStandardMaterial({color:'#fff6d8',emissive:'#ffe7a8',emissiveIntensity:C.dark?1.6:.4});const t=box(g,.36,.16,.06,'#ff4d4d',x,.62,-1.92);t.material=new T.MeshStandardMaterial({color:'#ff4d4d',emissive:'#ff2a2a',emissiveIntensity:.6})}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+function routeLine(pts,col){const g=new T.Group(),m=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.85,depthWrite:false});
+  for(let k=0;k<pts.length-1;k++){const [x1,z1]=pts[k],[x2,z2]=pts[k+1],L=Math.hypot(x2-x1,z2-z1);if(L<.2)continue;const s=new T.Mesh(new T.PlaneGeometry(.55,L+.55),m);s.rotation.x=-Math.PI/2;s.rotation.z=-Math.atan2(x2-x1,z2-z1);s.position.set((x1+x2)/2,.1,(z1+z2)/2);g.add(s)}
+  return g}
+function setRoute(pts){const d=drv;if(d.line){scene.remove(d.line);d.line.traverse(o=>o.geometry&&o.geometry.dispose())}d.line=routeLine(pts,d.col);scene.add(d.line)}
+function navText(k){const W=CS[C.lang]||CS.en;return {s:W.dStraight,l:W.dLeft,r:W.dRight,u:W.dU,p:W.dArrive}[k]}
+function rel(h,d){return d==null?'p':d===h?'s':d===(h+1)%4?'r':d===(h+3)%4?'l':'u'}
+function setNav(k){const d=drv;if(d.navK===k)return;d.navK=k;d.el.querySelector('.cdar').innerHTML=svgA(k);d.el.querySelector('.cdins').textContent=navText(k);d.el.classList.toggle('turnl',k==='l');d.el.classList.toggle('turnr',k==='r')}
+// guided: replan from the node ahead; update the nav arrow and the glowing line
+function gReplan(){const d=drv,g=d.g,Tp=d.T,E=edgeOf(Tp);
+  if((same(g.a,E[0])&&same(g.b,E[1]))||(same(g.a,E[1])&&same(g.b,E[0]))){const [ax,az]=nxy(g.a),sT=Math.abs(Tp.x-ax)+Math.abs(Tp.z-az);if(sT>=g.s-.5){g.plan=null;setNav('p');setRoute([[d.x,d.z],[Tp.x,Tp.z]]);return}}
+  const p=plan(g.b,g.h,Tp);g.plan=p;if(!p){setNav('s');return}setNav(rel(g.h,p.d));setRoute([[d.x,d.z],...p.path.map(nxy),[Tp.x,Tp.z]])}
+function gInit(from){const d=drv,S0=parkAt(from),E=edgeOf(S0),opts=[[E[0],E[1]],[E[1],E[0]]].map(([a,b])=>{const h=dirTo(a,b),[ax,az]=nxy(a),s=Math.abs(S0.x-ax)+Math.abs(S0.z-az),p=plan(b,h,d.T),TE=edgeOf(d.T),onIt=(same(a,TE[0])&&same(b,TE[1]))||(same(a,TE[1])&&same(b,TE[0])),sT=Math.abs(d.T.x-ax)+Math.abs(d.T.z-az);
+    return {a,b,h,s,cost:onIt&&sT>s?sT-s:(p?p.cost:1e9)+18-s,p}}).sort((x,y)=>x.cost-y.cost)[0];
+  d.g={a:opts.a,b:opts.b,h:opts.h,s:opts.s,lane:1,laneV:1,q:null,v:0};const [ax,az]=nxy(opts.a);d.x=ax+DV[opts.h][0]*opts.s;d.z=az+DV[opts.h][1]*opts.s;d.yaw=Math.atan2(DV[opts.h][0],DV[opts.h][1]);return opts.p}
+function placeItems(p,r){const d=drv;if(!p)return;const ns=[d.g.a,...p.path];
+  for(let k=0;k<ns.length-1;k++){const h=dirTo(ns[k],ns[k+1]),[x0,z0]=nxy(ns[k]),R=DV[(h+1)%4],kind=k&&r()<.55?'cone':'coins',ln=r()<.5?1:-1,lo=k===0?d.g.s+5:3,m=(lo+15)/2;if(15-lo<5)continue;
+    const at=(s,l)=>[x0+DV[h][0]*s+R[0]*l*.95,z0+DV[h][1]*s+R[1]*l*.95];
+    if(kind==='cone'){d.items.push({k:'cone',p:at(m,ln)});for(const s of [m-1.6,m+1.6])d.items.push({k:'coin',p:at(s,-ln)})}else for(const s of [m-3,m,m+3])d.items.push({k:'coin',p:at(s,ln)})}
+  const coin=new T.CylinderGeometry(.5,.5,.14,14),cone=new T.ConeGeometry(.5,1.2,8),cm=new T.MeshStandardMaterial({color:'#f7c33a',emissive:'#d99a1e',emissiveIntensity:.45,metalness:.3,roughness:.4}),om=mat('#ff7a1a');
+  for(const it of d.items){const m=new T.Mesh(it.k==='coin'?coin:cone,it.k==='coin'?cm:om);if(it.k==='coin'){m.rotation.x=Math.PI/2;m.position.set(it.p[0],1.1,it.p[1])}else{m.position.set(it.p[0],.6,it.p[1]);m.castShadow=true;const band=new T.Mesh(new T.CylinderGeometry(.27,.36,.18,8),mat('#ffffff'));band.position.y=.05;m.add(band)}it.m=m;d.grp.add(m)}}
+function driveTo(o,done){
+  if(!C.ok||C.flying){done(null);return}
+  const to=spotFor(o.lv),T0=parkAt(to),col=DCOL[to==='top'?'inv':to==='hr'?'neg':to]||'#fff',W=CS[C.lang]||CS.en,guided=matchMedia('(pointer: coarse)').matches||!matchMedia('(hover: hover)').matches,r=rng((o.seed|0)+77);
+  let from=o.from&&LM[o.from==='top'?'inv':o.from]?o.from:'home';if((from==='top'?'inv':from)===(to==='top'?'inv':to))from=to==='home'?'eco':'home';
+  const el=document.createElement('div');el.className='cfly cdrv'+(guided?' guided':'');el.style.setProperty('--pc',col);
+  el.innerHTML=`<div class='cdtop'><div class='cdnav'><span class='cdar'></span><div><b class='cdins'></b><small>${W.dTo.replace('{p}',o.place)}</small></div></div><div class='cdstat'><span class='cdtime'>0:00</span><span class='cdcoin'><i></i><b>0</b></span></div><button class='cdskip' type='button' aria-label='${W.dSkip}'><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 6l8 6-8 6z M15 6v12'/></svg><span>${W.dSkip}</span></button></div>`+
+   (guided?`<div class='cdpad'><button class='cdl' type='button' aria-label='${W.dL}'>${svgA('l')}</button><button class='cdgo' type='button'>${W.dHold}</button><button class='cdr' type='button' aria-label='${W.dR}'>${svgA('r')}</button></div>`:`<div class='cdkeys'>${W.dKeys}</div>`)+
+   `<div class='cftitle' role='status'><span class='cfk'>${o.kicker}</span><b>${o.title}</b><span class='cfd'>${o.place}</span><span class='cdres'></span><span class='cdgoin'>${guided?W.dIn:W.dInK}</span></div>`;
+  document.body.appendChild(el);el.prepend(renderer.domElement);
+  const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.clearViewOffset();cam.fov=w<h?62:52;cam.updateProjectionMatrix();
+  setMood(o.dark?'night':'clear',o.seed);clouds.visible=true;cars.m.visible=false;
+  const grp=new T.Group();scene.add(grp);
+  drv={el,done,col,T:T0,spot:to,guided,grp,items:[],coins:0,t:0,started:false,arrived:false,closing:false,keys:{},best:o.best||0,line:null,navK:'',x:0,z:0,yaw:0,v:0,bump:0,camInit:false};
+  // target: glowing ring and a beacon
+  const ring=new T.Mesh(new T.TorusGeometry(2.1,.18,8,32),new T.MeshBasicMaterial({color:col}));ring.rotation.x=Math.PI/2;ring.position.set(T0.x,.2,T0.z);grp.add(ring);
+  const beam=new T.Mesh(new T.CylinderGeometry(1.6,1.6,40,16,1,true),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide}));beam.position.set(T0.x,20,T0.z);grp.add(beam);drv.ring=ring;
+  const p0=gInit(from);placeItems(p0,r);if(!guided)drv.g=null;
+  drv.car=makeCar(o.carCol||'#2f7d77');drv.car.scale.setScalar(.78);drv.car.position.set(drv.x,0,drv.z);drv.car.rotation.y=drv.yaw;grp.add(drv.car);
+  if(guided){drv.g.dy=drv.yaw;gReplan()}else fNav(true);
+  // input
+  const steer=k=>{const d=drv;if(!d||d.arrived)return;if(!d.g){return}const g=d.g,toNode=18-g.s,sug=g.plan?rel(g.h,g.plan.d):'';
+    if(g.plan!==null&&(toNode<11||sug===(k<0?'l':'r'))){g.q=k;d.el.classList.toggle('ql',k<0);d.el.classList.toggle('qr',k>0)}else g.lane=k<0?-1:1};
+  const press=(on)=>{if(drv){drv.keys.up=on;drv.el.classList.toggle('gas',on)}};
+  if(guided){const L=el.querySelector('.cdl'),R=el.querySelector('.cdr'),G=el.querySelector('.cdgo');
+    L.addEventListener('pointerdown',e=>{e.stopPropagation();steer(-1)});R.addEventListener('pointerdown',e=>{e.stopPropagation();steer(1)});
+    G.addEventListener('pointerdown',e=>{e.stopPropagation();G.setPointerCapture(e.pointerId);press(true)});for(const ev of ['pointerup','pointercancel'])G.addEventListener(ev,()=>press(false));
+    const cv=renderer.domElement;let sx=null,sw=false;cv.addEventListener('pointerdown',drv.cvDown=e=>{if(!drv||drv.arrived)return;sx=e.clientX;sw=false;press(true)});
+    cv.addEventListener('pointermove',drv.cvMove=e=>{if(sx==null||sw)return;const dx=e.clientX-sx;if(Math.abs(dx)>40){sw=true;steer(dx<0?-1:1)}});
+    for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,drv['cv'+ev]=()=>{sx=null;press(false)})}
+  const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+  drv.kd=e=>{if(!drv)return;if(e.key==='Escape'){e.preventDefault();skipDrive();return}if(drv.arrived&&(e.key==='Enter'||e.key===' ')){e.preventDefault();endDrive();return}const k=KM[e.code]||KM[e.key];if(!k)return;e.preventDefault();
+    if(drv.g){if(k==='up')press(true);else if(!e.repeat&&(k==='left'||k==='right'))steer(k==='left'?-1:1)}else drv.keys[k]=true};
+  drv.ku=e=>{if(!drv)return;const k=KM[e.code]||KM[e.key];if(!k)return;if(drv.g){if(k==='up')press(false)}else drv.keys[k]=false};
+  addEventListener('keydown',drv.kd);addEventListener('keyup',drv.ku);
+  el.querySelector('.cdskip').addEventListener('click',e=>{e.stopPropagation();skipDrive()});
+  el.addEventListener('pointerdown',e=>{if(drv&&drv.arrived&&!e.target.closest('.cdpad,.cdtop'))drv.tapIn=performance.now()},true);
+  el.addEventListener('click',()=>{if(drv&&drv.arrived&&drv.tapIn>drv.titledAt+250)endDrive()});
+  C.flying=true;C.driving=true;last=0;kick()}
+// desktop: where am I heading, and what is the next instruction?
+function fNav(force){const d=drv,Tp=d.T;if(Math.hypot(d.x-Tp.x,d.z-Tp.z)<14){setNav('p');if(force||d.fKey!=='p'){d.fKey='p';setRoute([[d.x,d.z],[Tp.x,Tp.z]])}return}
+  const fx=Math.sin(d.yaw),fz=Math.cos(d.yaw),h=DV.map((v,i)=>[v[0]*fx+v[1]*fz,i]).sort((a,b)=>b[0]-a[0])[0][1];let n;
+  if(h===0||h===2){const z=nearV(ZR,d.z),j=ZR.indexOf(z);let i=h===0?ROADS.findIndex(x=>x>d.x+.5):ROADS.length-1-[...ROADS].reverse().findIndex(x=>x<d.x-.5);if(i<0||i>=NI)i=h===0?NI-1:0;n=[i,j]}
+  else{const x=nearV(ROADS,d.x),i=ROADS.indexOf(x);let j=h===1?ZR.findIndex(z=>z>d.z+.5):ZR.length-1-[...ZR].reverse().findIndex(z=>z<d.z-.5);if(j<0||j>=NJ)j=h===1?NJ-1:0;n=[i,j]}
+  const key=n.join(',')+':'+h;if(!force&&key===d.fKey)return;d.fKey=key;const p=plan(n,h,Tp);if(!p){setNav('s');return}setNav(rel(h,p.d));setRoute([[d.x,d.z],...p.path.map(nxy),[Tp.x,Tp.z]])}
+function driveStep(now,dt){const d=drv;if(!d)return;
+  if(!d.arrived){if(d.started)d.t+=dt;
+    if(d.g){const g=d.g,want=d.keys.up?17:8;g.v+=(want-g.v)*Math.min(1,dt*(d.keys.up?1.6:2.2));if(d.bump>0)g.v=Math.min(g.v,4);
+      if(!d.started&&(d.keys.up||g.v>.5))d.started=true;
+      const turning=g.plan&&g.plan.d!==g.h&&18-g.s<6;if(turning||g.q!=null&&18-g.s<6)g.v=Math.min(g.v,10);
+      let s=g.s+g.v*dt;const E=edgeOf(d.T),onT=(same(g.a,E[0])&&same(g.b,E[1]))||(same(g.a,E[1])&&same(g.b,E[0]));
+      if(onT){const [ax,az]=nxy(g.a),sT=Math.abs(d.T.x-ax)+Math.abs(d.T.z-az);if(g.s<=sT+.01&&s>=sT){s=sT;g.s=s;arrive()}}
+      if(!d.arrived){while(s>=18){s-=18;const b=g.b;let nd=null;
+          if(g.q!=null){const t=(g.h+(g.q<0?3:1))%4;if(nbr(b,t))nd=t}
+          if(nd==null&&d.miss>=2&&g.plan)nd=g.plan.d;
+          if(nd==null&&nbr(b,g.h))nd=g.h;if(nd==null)nd=g.plan?g.plan.d:[1,3,0,2].find(x=>nbr(b,x));if(g.plan&&nd!==g.plan.d)d.miss=(d.miss||0)+1;
+          g.a=b;g.b=nbr(b,nd);g.h=nd;g.q=null;d.el.classList.remove('ql','qr');if(nd!==g.h)g.lane=1;g.lane=1;g.s=s;gReplan()}
+        g.s=s}
+      g.laneV+=(g.lane-g.laneV)*Math.min(1,dt*6);const [ax,az]=nxy(g.a),R=DV[(g.h+1)%4],tx=ax+DV[g.h][0]*g.s+R[0]*g.laneV*.95,tz=az+DV[g.h][1]*g.s+R[1]*g.laneV*.95,kk=Math.min(1,dt*9);
+      d.x+=(tx-d.x)*kk;d.z+=(tz-d.z)*kk;const ty=Math.atan2(DV[g.h][0],DV[g.h][1]);let dy=ty-d.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));d.yaw+=dy*Math.min(1,dt*7);d.v=g.v;
+    }
+    else{const k=d.keys;let v=d.v;const acc=k.up?15:k.down?(v>0?-24:-7):(-Math.sign(v)*6);v+=acc*dt;if(!k.up&&!k.down&&Math.abs(v)<.4)v=0;v=Math.max(-6,Math.min(20,v));if(d.bump>0)v=Math.min(v,4);
+      if(!d.started&&(k.up||k.down||k.left||k.right))d.started=true;
+      const st=(k.left?1:0)-(k.right?1:0);d.yaw+=st*2.1*dt*Math.min(1,Math.abs(v)/5)*(v<0?-1:1);
+      const nx=d.x+Math.sin(d.yaw)*v*dt,nz=d.z+Math.cos(d.yaw)*v*dt;if(onRoad(nx,nz)){d.x=nx;d.z=nz}else if(onRoad(nx,d.z)){d.x=nx;v*=.97}else if(onRoad(d.x,nz)){d.z=nz;v*=.97}else v*=-.3;d.v=v;
+      if(Math.hypot(d.x-d.T.x,d.z-d.T.z)<2.6)arrive();else{d.navT=(d.navT||0)-dt;if(d.navT<=0){d.navT=.2;fNav()}}}
+    // items
+    for(const it of d.items){if(it.gone)continue;if(Math.hypot(it.p[0]-d.x,it.p[1]-d.z)<1.5){it.gone=true;if(it.k==='coin'){d.coins++;it.m.visible=false;d.el.classList.remove('coin');void d.el.offsetWidth;d.el.classList.add('coin')}else{d.bump=.7;it.fly={vx:Math.sin(d.yaw)*6,vz:Math.cos(d.yaw)*6,vy:5};d.el.classList.remove('bump');void d.el.offsetWidth;d.el.classList.add('bump')}}}
+    d.bump=Math.max(0,d.bump-dt)}
+  for(const it of d.items){if(it.k==='coin'&&!it.gone)it.m.rotation.z+=dt*3;if(it.fly){const f=it.fly,m=it.m;m.position.x+=f.vx*dt;m.position.z+=f.vz*dt;m.position.y+=f.vy*dt;f.vy-=16*dt;m.rotation.x+=dt*6;if(m.position.y<.4){m.position.y=.4;f.vx*=.6;f.vz*=.6;f.vy=0;if(Math.abs(f.vx)<.2)it.fly=null}}}
+  d.car.position.set(d.x,0,d.z);d.car.rotation.y=d.yaw;d.ring.rotation.z+=dt*.8;d.ring.scale.setScalar(1+Math.sin(now/260)*.06);
+  clouds.children.forEach(c=>{c.position.x+=c.userData.v*dt*3});
+  // chase camera
+  const port=innerWidth<innerHeight,back=port?11.5:11,up=port?12.5:8.5,fx=Math.sin(d.yaw),fz=Math.cos(d.yaw),tgt=new T.Vector3(d.x-fx*back,up,d.z-fz*back);
+  if(d.arrived&&d.endPos)tgt.copy(d.endPos);
+  if(!d.camInit){cam.position.copy(tgt).add(new T.Vector3(0,26,0));d.camInit=true}cam.position.lerp(tgt,1-Math.exp(-dt*(d.arrived?1.8:4)));
+  const look=d.arrived&&d.endLook?d.endLook.clone():new T.Vector3(d.x+fx*(port?6:8),0,d.z+fz*(port?6:8));d.look=d.look?d.look.lerp(look,1-Math.exp(-dt*(d.arrived?2.2:6))):look;cam.lookAt(d.look);
+  // HUD
+  const ts=fmtT(d.t);if(ts!==d.tsShown){d.tsShown=ts;d.el.querySelector('.cdtime').textContent=ts}if(d.coinsShown!==d.coins){d.coinsShown=d.coins;d.el.querySelector('.cdcoin b').textContent=d.coins}}
+function endView(d){const spot=d.spot,E=END[spot]||END.eco,port=innerWidth<innerHeight,a=E[3]*Math.PI/180,dd=E[4]*(port?1.3:1),x=E[0]+Math.sin(a)*dd,z=E[2]+Math.cos(a)*dd;d.endLook=new T.Vector3(E[0],E[1],E[2]);d.endPos=new T.Vector3(x,Math.max(E[5]*(port?1.15:1),clearAt(x,z)+4),z)}
+function arrive(){const d=drv;if(!d||d.arrived)return;d.arrived=true;endView(d);d.v=0;if(d.g)d.g.v=0;d.titledAt=performance.now();const W=CS[C.lang]||CS.en,nb=d.t>0&&(!d.best||d.t<d.best);d.newBest=nb;
+  d.el.querySelector('.cdres').innerHTML=`<span>${W.dParked.replace('{t}',fmtT(d.t))}</span>`+(nb&&d.best?`<span class='cdnew'>${W.dNew}</span>`:d.best?`<span>${W.dBest.replace('{t}',fmtT(d.best))}</span>`:'')+(d.coins?`<span>${W.dCoins.replace('{n}',d.coins)}</span>`:'');
+  d.el.classList.add('titled','arrived');if(d.line)d.line.visible=false;d.hold=setTimeout(endDrive,still?1500:4200)}
+function skipDrive(){const d=drv;if(!d||d.closing)return;d.skipped=true;d.arrived=true;endView(d);d.titledAt=performance.now();d.el.querySelector('.cdres').innerHTML='';d.el.classList.add('titled','arrived');clearTimeout(d.hold);d.hold=setTimeout(endDrive,700)}
+function endDrive(){const d=drv;if(!d||d.closing)return;d.closing=true;clearTimeout(d.hold);removeEventListener('keydown',d.kd);removeEventListener('keyup',d.ku);
+  const cv=renderer.domElement;if(d.cvDown){cv.removeEventListener('pointerdown',d.cvDown);cv.removeEventListener('pointermove',d.cvMove);cv.removeEventListener('pointerup',d.cvpointerup);cv.removeEventListener('pointercancel',d.cvpointercancel)}
+  const res=d.skipped?{skipped:true,coins:0}:{time:Math.round(d.t*10)/10,coins:d.coins,newBest:!!d.newBest};
+  try{d.done(res)}catch(e){console.error(e)}
+  d.el.classList.add('out');setTimeout(()=>{scene.remove(d.grp);d.grp.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(d.line){scene.remove(d.line);d.line.traverse(o=>o.geometry&&o.geometry.dispose())}
+    cars.m.visible=true;C.flying=false;C.driving=false;d.el.remove();drv=null;if(C.host){cam.fov=38;C.host.prepend(renderer.domElement);setMood(C.dark?'night':'clear',7);clouds.visible=false;relayout()}},still?10:380)}
 /* ---------- public ---------- */
 self.City={
   get ok(){return C.ok},get flying(){return C.flying},
@@ -327,6 +476,9 @@ self.City={
   shot(o){if(!C.ok||C.flying)return null;const pr=renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(o.w,o.h,false);cam.clearViewOffset();cam.aspect=o.w/o.h;cam.fov=o.fov||38;cam.updateProjectionMatrix();
     setMood(o.mood||'clear',o.seed||7);clouds.visible=!!o.clouds;moveCars(0);cam.position.set(...o.pos);cam.lookAt(...o.look);if(o.fogFar){scene.fog.near=o.fogFar*.45;scene.fog.far=o.fogFar}renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/png');
     renderer.setPixelRatio(pr);cam.fov=38;setMood(C.dark?'night':'clear',7);clouds.visible=false;relayout();return url},
-  fly(o,done){if(C.ok){flyTo(o,done);return}if(C.ok===false||!C.booting){done();return}ready(ok=>ok?flyTo(o,done):done())}
+  fly(o,done){if(C.ok){flyTo(o,done);return}if(C.ok===false||!C.booting){done();return}ready(ok=>ok?flyTo(o,done):done())},
+  get canDrive(){return C.ok!==false&&!still},
+  // drive the player's car from one building to the next; done({time,coins,newBest}|{skipped}|null)
+  drive(o,done){if(still){City.fly(o,()=>done(null));return}if(C.ok){driveTo(o,done);return}if(C.ok===false||!C.booting){done(null);return}ready(ok=>ok?driveTo(o,done):done(null))}
 };
 })();
